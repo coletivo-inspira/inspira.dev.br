@@ -279,7 +279,9 @@ describe("Gate 2: catálogo público", () => {
       expect(snapshot.initiatives[0].externalHref).toBeUndefined();
       expect(getInitiativeViewFromSnapshot(snapshot, "a")?.gallery.map((item) => item.id)).toEqual(["good"]);
       expect(getInitiativeViewFromSnapshot(snapshot, "b")?.gallery.map((item) => item.id)).toEqual(["good"]);
-      expect(listArchiveRecordsFromSnapshot(snapshot, { projectSlug: "a" }).items.map((item) => item.id)).toEqual(["good"]);
+      const filteredArchive = listArchiveRecordsFromSnapshot(snapshot, { projectSlug: "a" });
+      expect(filteredArchive.items.map((item) => item.id)).toEqual(["good"]);
+      expect(filteredArchive.facets.projects.map((item) => item.slug)).toEqual(["a", "b"]);
     }
   });
 

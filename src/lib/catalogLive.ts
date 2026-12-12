@@ -220,6 +220,13 @@ export function listArchiveRecordsFromSnapshot(
     categories.add(item.category);
   }
 
+  const archiveIds = new Set(snapshot.archive.map((item) => item.id));
+  for (const link of snapshot.archiveInitiativeLinks ?? []) {
+    if (archiveIds.has(link.archiveId) && initiativeTitleBySlug.has(link.initiativeSlug)) {
+      projectSlugs.add(link.initiativeSlug);
+    }
+  }
+
   const projects = [...projectSlugs]
     .map((slug) => ({
       slug,

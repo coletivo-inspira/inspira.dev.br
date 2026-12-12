@@ -383,9 +383,12 @@ describe("AdminPanelClient", () => {
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
 
     const titleInput = screen.getByLabelText("Título do capítulo");
+    // Aguarda a hidratação do formulário pelo capítulo carregado.
+    await waitFor(() => expect(titleInput).toHaveValue(SAMPLE_CHAPTERS[0].title));
     fireEvent.change(titleInput, {
       target: { value: "De onde viemos — atualizado" },
     });
+    expect(titleInput).toHaveValue("De onde viemos — atualizado");
     fireEvent.click(screen.getByRole("button", { name: "Salvar capítulo" }));
 
     await waitFor(() => {
