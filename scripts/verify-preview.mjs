@@ -1242,7 +1242,27 @@ async function runLiveBrowserChecks(baseUrl) {
     assert.deepEqual(errors, []);
     console.log("Live browser: real Supabase catalog received.");
     await navigateAndWait(cdp, baseUrl + "/entrar/", errors);
-    await waitFor(() => cdp.evaluate(`(() => { const input = document.querySelector("#auth-email"); return !!input && !input.disabled && /Supabase Auth/.test(document.body.innerText); })()`), "enabled live authentication form");
+    // CSS text-transform: uppercase changes innerText; inspect semantic state instead.
+    const readAuthForm = () => cdp.evaluate(`(() => {
+      const input = document.querySelector("#auth-email");
+      const login = document.querySelector("#auth-login-heading")?.closest("section");
+      const badge = login?.querySelector('[data-tone="live"]');
+      const submit = login?.querySelector('button[type="submit"]');
+      return { inputPresent: !!input, inputEnabled: !!input && !input.disabled,
+        liveBadge: !!badge && /supabase auth/i.test(badge.textContent || ""),
+        submitEnabled: !!submit && !submit.disabled,
+        alertPresent: !!document.querySelector('[role="alert"]') };
+    })()`);
+    try {
+      await waitFor(async () => {
+        const state = await readAuthForm();
+        return state.inputEnabled && state.liveBadge && state.submitEnabled;
+      }, "enabled live authentication form");
+    } catch (error) {
+      // Only log boolean state, never session tokens, input values or URL parameters.
+      console.error("Auth form diagnostics:", JSON.stringify(await readAuthForm()));
+      throw error;
+    }
     await navigateAndWait(cdp, baseUrl + "/membro/", errors);
     await waitFor(() => cdp.evaluate(`/Acesso exclusivo para membros autenticados/i.test(document.body.innerText) && !document.querySelector("main [role=tablist]")`), "anonymous member gate");
     await navigateAndWait(cdp, baseUrl + "/admin/", errors);
