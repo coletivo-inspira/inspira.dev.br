@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { withBasePath } from "@/lib/basePath";
+import { CatalogProvider } from "@/components/CatalogProvider/CatalogProvider";
 import { DotTrail } from "@/components/DotTrail/DotTrail";
 import { InspiraOrb } from "@/components/InspiraOrb/InspiraOrb";
 import "./globals.css";
@@ -37,7 +38,7 @@ export default function RootLayout({
         <a className="skip-link" href="#conteudo">
           Pular para o conteúdo
         </a>
-        {children}
+        <CatalogProvider>{children}</CatalogProvider>
         <DotTrail />
         <InspiraOrb href="/" />
       </body>

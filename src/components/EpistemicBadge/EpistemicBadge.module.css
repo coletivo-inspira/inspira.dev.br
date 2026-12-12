@@ -1,0 +1,98 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.compact {
+  gap: 0.3rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.55rem;
+  border: 1px solid var(--color-forest);
+  background: var(--color-offwhite);
+  color: var(--color-forest);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.compact .badge {
+  padding: 0.16rem 0.42rem;
+  font-size: 0.64rem;
+}
+
+.dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex-shrink: 0;
+  background: currentColor;
+}
+
+.kind {
+  background: var(--color-white);
+  border-color: rgba(19, 56, 36, 0.3);
+}
+
+.epistemic[data-epistemic="fato-comprovado"] {
+  background: var(--color-mint);
+  color: var(--color-forest);
+}
+
+.epistemic[data-epistemic="memoria-relatada"] {
+  background: rgba(229, 169, 60, 0.28);
+  color: var(--color-forest);
+}
+
+.epistemic[data-epistemic="hipotese-historica"] {
+  background: rgba(240, 93, 35, 0.16);
+  border-color: var(--color-orange);
+  color: var(--color-forest);
+}
+
+.epistemic[data-epistemic="hipotese-historica"] .dot {
+  background: var(--color-orange);
+}
+
+.status[data-status="Ativo"] {
+  background: var(--color-lime);
+  color: var(--color-forest);
+}
+
+.status[data-status="Sazonal"] {
+  background: rgba(229, 0, 124, 0.12);
+  border-color: var(--color-pink);
+  color: var(--color-forest);
+}
+
+.status[data-status="Em desenvolvimento"] {
+  background: var(--color-offwhite);
+  border-style: dashed;
+}
+
+.status[data-status="Concluído"],
+.status[data-status="Histórico"] {
+  background: var(--color-soft-white);
+  color: var(--color-forest);
+}
+
+.status[data-status="A confirmar"] {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-mustard);
+}
+
+.historical {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-offwhite);
+}

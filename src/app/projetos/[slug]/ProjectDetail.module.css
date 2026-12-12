@@ -1,0 +1,344 @@
+.page {
+  padding: calc(var(--header-height) + 2.5rem) 0 var(--section-space);
+  color: var(--color-forest);
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--color-muted);
+}
+
+.breadcrumb a {
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-orange);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.heroInfo {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.badgeStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.title {
+  max-width: 18ch;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.25rem, 5.5vw, 4rem);
+  font-weight: 800;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  max-width: 42rem;
+  color: var(--color-muted);
+  font-size: 1.12rem;
+  line-height: 1.55;
+}
+
+.metaFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.factBox {
+  padding: 0.8rem 0.95rem;
+  border: var(--border-hairline);
+  background: var(--color-white);
+}
+
+.factLabel {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.factValue {
+  margin-top: 0.2rem;
+  font-weight: 800;
+  color: var(--color-forest);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.epistemicCallout {
+  margin-top: 0.5rem;
+  padding: 1rem 1.15rem;
+  border: 2px solid var(--color-forest);
+  border-left: 6px solid var(--color-mustard);
+  background: var(--color-white);
+  box-shadow: var(--shadow-inspira-soft);
+}
+
+.epistemicCallout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-forest);
+}
+
+.epistemicCallout p {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+
+.heroCover {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  box-shadow: 6px 6px 0 var(--color-forest);
+}
+
+.coverCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.editorialTag {
+  padding: 0.18rem 0.5rem;
+  border: 1px solid var(--color-forest);
+  background: var(--color-mint);
+  color: var(--color-forest);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.sectionsBlock {
+  margin-top: 3.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.sectionCard {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.4rem;
+  border: var(--border-hairline);
+  border-top: 4px solid var(--color-forest);
+  background: var(--color-white);
+  box-shadow: var(--shadow-inspira-soft);
+}
+
+.sectionCard h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.sectionCard p {
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1.62;
+}
+
+.sectionList {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.2rem;
+  color: var(--color-muted);
+}
+
+.sectionList li {
+  line-height: 1.55;
+}
+
+.subSection {
+  margin-top: 3.75rem;
+  padding-top: 2.5rem;
+  border-top: 2px solid var(--color-forest);
+}
+
+.subHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.subHeader h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.galleryGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+}
+
+.galleryCard {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  box-shadow: var(--shadow-inspira-soft);
+}
+
+.galleryCard h3 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.galleryCard p {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.galleryMeta {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-orange);
+}
+
+.chapterGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.chapterCard {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.25rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-mint);
+  color: var(--color-forest);
+  box-shadow: var(--shadow-inspira-soft);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.chapterCard:hover {
+  transform: translate(-2px, -2px);
+  background: var(--color-lime);
+}
+
+.chapterCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.chapterCard h3 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.relatedGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.relatedCard {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  box-shadow: var(--shadow-inspira-soft);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.relatedCard:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--color-lime);
+}
+
+.relatedCard h3 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.relatedCard p {
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.relatedLink {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--color-orange);
+}
+
+@media (min-width: 720px) {
+  .sectionsBlock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .galleryGrid,
+  .chapterGrid,
+  .relatedGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 980px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .galleryGrid,
+  .relatedGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

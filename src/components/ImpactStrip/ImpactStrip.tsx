@@ -1,19 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { impactMetrics as fallbackMetrics, type ImpactMetric } from "@/data/impact";
+import { useEffect, useMemo, useState } from "react";
+import { useLiveCatalog } from "@/components/CatalogProvider/CatalogProvider";
+import { impactMetrics as staticImpactMetrics, type ImpactMetric } from "@/data/impact";
+import { deriveImpactMetrics } from "@/lib/catalogLive";
 import { getImpactMetrics } from "@/lib/impact";
 import styles from "./ImpactStrip.module.css";
 
 export function ImpactStrip() {
-  const [metrics, setMetrics] = useState<readonly ImpactMetric[]>(fallbackMetrics);
+  const { snapshot } = useLiveCatalog();
+  const derivedMetrics = useMemo(() => deriveImpactMetrics(snapshot), [snapshot]);
+  const [remoteMetrics, setRemoteMetrics] = useState<readonly ImpactMetric[] | null>(
+    null,
+  );
 
   useEffect(() => {
+    const endpoint = process.env.NEXT_PUBLIC_IMPACT_URL?.trim();
+    if (!endpoint) {
+      setRemoteMetrics(null);
+      return;
+    }
+
     let cancelled = false;
 
     void getImpactMetrics().then((next) => {
       if (!cancelled) {
-        setMetrics(next);
+        setRemoteMetrics(next !== staticImpactMetrics ? next : null);
       }
     });
 
@@ -21,6 +33,8 @@ export function ImpactStrip() {
       cancelled = true;
     };
   }, []);
+
+  const metrics = remoteMetrics ?? derivedMetrics;
 
   return (
     <section className={styles.strip} aria-labelledby="impact-title">

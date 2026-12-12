@@ -70,6 +70,13 @@
   color: var(--color-orange);
 }
 
+.sectionFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
 @media (min-width: 900px) {
   .list {
     grid-template-columns: repeat(3, minmax(0, 1fr));

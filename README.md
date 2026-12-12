@@ -7,6 +7,7 @@ Portal web e landing page do **Coletivo Inspira** (`inspira.dev.br`): Social, Te
 - Next.js (App Router) com `output: "export"` (SSG estático)
 - React 19 + TypeScript
 - CSS Modules + tokens do [brand-book](https://github.com/coletivo-inspira/brand-book)
+- Supabase (`@supabase/supabase-js`: Auth PKCE, Postgres + RLS, Storage `arquivo-vivo`, leitura ao vivo client-side com fallback estático automático)
 - Vitest + Testing Library
 - Deploy: GitHub Pages via Actions
 
@@ -20,8 +21,18 @@ npm run dev
 Outros comandos:
 
 - `npm run typecheck` — validação TypeScript
-- `npm test` — testes
-- `npm run build` — gera estáticos em `out/`
+- `npm test` — testes automatizados (Vitest, offline/mock sem credenciais)
+- `npm run build` — gera exportação estática em `out/`
+- `node scripts/verify-preview.mjs` — auditoria de privacidade/EXIF, links, CNAME e verificação em Chromium headless sobre `out/`
+
+## Integração Supabase, Portal de Membros e Painel Admin
+
+O portal suporta autenticação (Link Mágico por e-mail e Google OAuth via PKCE), leitura ao vivo client-side (`src/lib/catalogLive.ts` + `CatalogProvider`) e persistência no Supabase com **fallback automático para os dados estáticos** (`src/data/`) quando `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` não estão configuradas ou em falha de rede.
+
+- **Guia passo a passo em português:** [`docs/SUPABASE-SETUP-PT.md`](./docs/SUPABASE-SETUP-PT.md) (criação do projeto, `.env.local`, aplicação das 3 migrações em `supabase/migrations/`, Redirect URLs, Google OAuth, promoção do primeiro administrador e operação).
+- **Segurança:** nunca coloque `service_role` no código cliente nem em variáveis `NEXT_PUBLIC_*`. Copie `.env.example` para `.env.local`.
+- **Fluxo de aprovação e privacidade:** envios no Portal de Membros (`/membro/`) entram como `Pendente`; somente iniciativas aprovadas pelo Admin (`/admin/`) se tornam públicas, enquanto inscrições em projetos sociais e manifestações de interesse permanecem estritamente privadas ao próprio membro e administradores via RLS.
+- **Curadoria do Arquivo Vivo e EXIF:** uploads no bucket `arquivo-vivo` (JPEG, PNG, WebP e PDF) exigem autorização de uso, procedência e grau de confirmação antes da publicação, removem metadados EXIF automaticamente (`src/lib/mediaSanitizer.ts`) e bloqueiam planilhas de convidados, dados financeiros, dados clínicos e formulários preenchidos.
 
 ## Conteúdo editável
 
@@ -38,7 +49,15 @@ Métricas remotas (opcional): defina `NEXT_PUBLIC_IMPACT_URL` apontando para JSO
 
 - `/` — Home (Hero, impacto, pilares, vitrine, agenda)
 - `/manifesto/` — Manifesto institucional
-- `/solucoes/` — Vitrine de soluções (destino do selo de rodapé)
+- `/historia/` — Exposição histórica em 7 capítulos com linha do tempo fixa
+- `/arquivo-vivo/` — Acervo documental e visual filtrável com lightbox sequencial
+- `/projetos/` — Diretório completo das iniciativas do ecossistema
+- `/projetos/[slug]/` e `/projetos/ver/?slug=...` — Fichas estáticas e fichas dinâmicas para novas iniciativas aprovadas via Supabase
+- `/cultura/`, `/tecnologia/` e `/social/` — Frentes temáticas por pilar
+- `/solucoes/` — Vitrine de soluções gratuitas e serviços comerciais (destino do selo de rodapé)
+- `/entrar/` — Login por Link Mágico (e-mail) e Google OAuth (PKCE), com aviso em modo fallback estático
+- `/membro/` — Portal de Membros (cadastro de iniciativas, inscrição em projetos sociais, manifestação de interesse e acompanhamento de pedidos pendentes)
+- `/admin/` — Painel Administrativo (capítulos, iniciativas, Arquivo Vivo & Storage, vínculos, aprovações e papéis)
 
 ## Ambientes
 

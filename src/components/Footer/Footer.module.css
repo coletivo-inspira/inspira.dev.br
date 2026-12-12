@@ -3,6 +3,7 @@
   background: var(--color-forest);
   color: var(--color-white);
 }
+
 .inner,
 .bottom {
   width: min(100% - 2rem, var(--container));
@@ -12,7 +13,7 @@
 .inner {
   display: grid;
   gap: 2.5rem;
-  padding: 4rem 0;
+  padding: 4rem 0 3rem;
 }
 
 .logoPanel {
@@ -31,32 +32,55 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: 2.5rem;
+  font-size: 2.3rem;
   font-weight: 800;
   line-height: 1;
 }
 
-.inner p:last-child {
+.inner > div:first-child p:last-child {
   max-width: 28rem;
   margin-top: 0.75rem;
   color: var(--color-soft-white);
 }
 
-.inner nav {
+.navColumns {
+  display: grid;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.navColumns nav {
+  min-width: 0;
+}
+
+.navHeading {
+  margin-bottom: 0.65rem;
+  color: var(--color-lime);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.routeGrid,
+.socialGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.45rem 1rem;
 }
 
-.inner nav a {
-  padding: 0.75rem 0;
-  border-bottom: 2px solid var(--color-offwhite);
-  font-weight: 800;
+.navColumns a {
+  padding: 0.6rem 0;
+  border-bottom: 1.5px solid rgba(247, 247, 244, 0.35);
+  font-weight: 700;
+  font-size: 0.95rem;
 }
 
-.inner nav a:hover {
-  border-color: var(--color-mustard);
-  color: var(--color-mustard);
+.navColumns a:hover,
+.navColumns a:focus-visible {
+  border-color: var(--color-lime);
+  color: var(--color-lime);
 }
 
 .sealRow {
@@ -110,7 +134,8 @@
 }
 
 .sealCopy span {
-  color: var(--color-mustard);
+  color: var(--color-forest);
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -123,14 +148,15 @@
   justify-content: space-between;
   gap: 0.5rem 1rem;
   padding: 1.25rem 0;
-  border-top: 1px solid var(--color-soft-white);
+  border-top: 1px solid rgba(236, 238, 233, 0.35);
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
 }
 
-@media (min-width: 760px) {
+@media (min-width: 860px) {
   .inner {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: start;
   }
 }

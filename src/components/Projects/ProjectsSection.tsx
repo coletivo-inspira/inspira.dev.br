@@ -1,6 +1,10 @@
-import { projects } from "@/data/hub";
+"use client";
+
+import { useMemo } from "react";
+import { useLiveCatalog } from "@/components/CatalogProvider/CatalogProvider";
 import { projectFilterLinks } from "@/data/navigation";
 import { withBasePath } from "@/lib/basePath";
+import { deriveProjectsShowcase } from "@/lib/catalogLive";
 import type { Project, ProjectFilter } from "@/types/project";
 import styles from "./ProjectsSection.module.css";
 
@@ -10,6 +14,8 @@ interface ProjectsSectionProps {
 }
 
 export function ProjectsSection({ selectedFilter, onFilterChange }: ProjectsSectionProps) {
+  const { snapshot } = useLiveCatalog();
+  const projects = useMemo(() => deriveProjectsShowcase(snapshot), [snapshot]);
   const visibleProjects = projects.filter(
     (project) => selectedFilter === "Todos" || project.showcase === selectedFilter,
   );
@@ -22,7 +28,7 @@ export function ProjectsSection({ selectedFilter, onFilterChange }: ProjectsSect
             <p className="eyebrow">Vitrine de soluções</p>
             <h2 id="vitrine-title">Ideias que já encontraram correnteza</h2>
             <p>
-              Portfólios, festas, arte e cuidado. A ordem vem do arquivo central do hub.
+              Portfólios, festas, arte e cuidado. A ordem vem do catálogo central do hub.
             </p>
           </div>
 
@@ -33,6 +39,12 @@ export function ProjectsSection({ selectedFilter, onFilterChange }: ProjectsSect
           {visibleProjects.map((project, index) => (
             <ProjectCard key={project.id} project={project} index={index} />
           ))}
+        </div>
+
+        <div className={styles.sectionFoot}>
+          <a className="button buttonSecondary" href={withBasePath("/projetos/")}>
+            Ver todas as iniciativas do catálogo -&gt;
+          </a>
         </div>
       </div>
     </section>
@@ -96,14 +108,23 @@ function ProjectCard({ project, index }: ProjectCardProps) {
 
   if (project.href) {
     return (
-      <a className={styles.card} data-featured={project.featured} href={withBasePath(project.href)}>
+      <a
+        className={styles.card}
+        data-featured={project.featured}
+        style={{ ["--index" as string]: index }}
+        href={withBasePath(project.href)}
+      >
         {content}
       </a>
     );
   }
 
   return (
-    <article className={styles.card} data-featured={project.featured}>
+    <article
+      className={styles.card}
+      data-featured={project.featured}
+      style={{ ["--index" as string]: index }}
+    >
       {content}
     </article>
   );

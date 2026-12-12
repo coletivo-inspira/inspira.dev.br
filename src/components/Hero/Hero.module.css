@@ -3,31 +3,89 @@
   display: grid;
   min-height: min(52rem, 100svh);
   align-items: end;
-  gap: 1.5rem;
-  padding: 6.5rem 0 3rem;
+  gap: 1.75rem;
+  padding: calc(var(--header-height) + 2.25rem) 0 3.25rem;
   color: var(--color-forest);
 }
 
 .stage {
   position: relative;
-  min-height: 16rem;
+  display: flex;
+  flex-direction: column;
   margin-inline: 1rem;
+  border: 2px solid var(--color-forest);
+  background-color: var(--color-offwhite);
+  background-image: radial-gradient(rgba(19, 56, 36, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  box-shadow: 8px 8px 0 var(--color-mint);
   overflow: hidden;
-  border: var(--border-hairline);
+}
+
+.stageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1.5px solid var(--color-forest);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.stageCode {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stageTag {
+  padding: 0.15rem 0.48rem;
+  border: 1px solid var(--color-forest);
+  background: var(--color-lime);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.stageFrame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 17.5rem;
+  padding: 1.25rem;
+}
+
+.photoBox {
+  position: relative;
+  width: min(100%, 19.5rem);
+  aspect-ratio: 260 / 289;
+  z-index: 1;
 }
 
 .background {
-  object-fit: cover;
-  object-position: 64% center;
+  object-fit: contain;
+  object-position: center;
 }
 
 .nodes {
   position: absolute;
-  inset: 8% 6%;
-  width: 88%;
-  height: 84%;
-  color: rgba(247, 247, 244, 0.85);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(19, 56, 36, 0.3);
   pointer-events: none;
+}
+
+.stageCaption {
+  padding: 0.65rem 0.85rem;
+  border-top: 1.5px solid var(--color-forest);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
 }
 
 .copy {
@@ -89,11 +147,13 @@
 
 .burst {
   position: absolute;
-  top: 5.5rem;
+  top: calc(var(--header-height) + 0.5rem);
   right: 1rem;
-  width: 7.5rem;
-  height: 7.5rem;
+  z-index: 2;
+  width: 5.75rem;
+  height: 5.75rem;
   color: var(--color-lime);
+  pointer-events: none;
 }
 
 .burstShape {
@@ -119,17 +179,25 @@
   place-items: center;
   color: var(--color-forest);
   font-family: var(--font-display), sans-serif;
-  font-size: 1.8rem;
+  font-size: 1.45rem;
   font-weight: 800;
 }
 
 @keyframes contentIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (min-width: 960px) {
@@ -141,8 +209,11 @@
 
   .stage {
     order: 2;
-    min-height: 32rem;
     margin: 0;
+  }
+
+  .stageFrame {
+    min-height: 24rem;
   }
 
   .copy {
@@ -151,8 +222,14 @@
   }
 
   .burst {
-    top: 6.5rem;
+    top: calc(var(--header-height) + 1rem);
     right: max(1rem, calc((100% - var(--container)) / 2));
+    width: 7.25rem;
+    height: 7.25rem;
+  }
+
+  .burstPlus {
+    font-size: 1.8rem;
   }
 }
 
