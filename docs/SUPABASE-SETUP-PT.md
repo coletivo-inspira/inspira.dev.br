@@ -6,6 +6,10 @@ Este guia descreve, passo a passo em português, como conectar o portal do **Col
 
 ---
 
+## Situação real (12/12/2026)
+
+O projeto já foi criado e as migrações aplicadas. Consulte [SUPABASE-PROVISIONAMENTO.md](SUPABASE-PROVISIONAMENTO.md) antes de executar qualquer migração novamente. O CI utiliza uma chave publishable pública (compatível com a variável NEXT_PUBLIC_SUPABASE_ANON_KEY), e o build local continua em fallback sem variáveis. O login real e a configuração de OAuth continuam pendentes.
+
 ## Passo 1 — Criar o projeto no Supabase e obter URL + `anon` key
 
 1. Acesse [https://supabase.com/dashboard](https://supabase.com/dashboard) e faça login na sua conta.
