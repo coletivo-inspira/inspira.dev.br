@@ -19,6 +19,13 @@
   stroke-width: 1.4;
 }
 
+.currents {
+  fill: none;
+  stroke: rgba(163, 229, 194, 0.72);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+}
+
 .route {
   fill: none;
   stroke: var(--color-orange);
@@ -35,7 +42,7 @@
 
 .milestones {
   display: grid;
-  gap: 0.8rem;
+  gap: 0.85rem;
   margin-top: 1.25rem;
   padding: 0;
   list-style: none;
@@ -44,10 +51,13 @@
 .milestones strong {
   display: block;
 }
+
 .grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 4rem;
+  gap: 3.5rem;
   align-items: center;
 }
 
@@ -57,10 +67,10 @@
 }
 
 .content h2 {
-  max-width: 9ch;
+  max-width: 10ch;
   margin-top: 0.75rem;
   font-family: var(--font-display);
-  font-size: 3.2rem;
+  font-size: 3rem;
   font-weight: 800;
   line-height: 0.95;
 }
@@ -73,13 +83,13 @@
 .lead {
   margin-top: 1.5rem;
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.35;
 }
 
 .content blockquote {
-  margin-top: 2rem;
+  margin-top: 1.75rem;
   padding: 1rem 0 1rem 1.25rem;
   border-left: 0.5rem solid var(--color-orange);
   color: var(--color-forest);
@@ -88,68 +98,87 @@
   font-weight: 800;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
 .gallery {
   position: relative;
-  min-height: 32rem;
-  padding: 0 2rem 3rem 0;
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.mainFrame,
+.detailFrame {
+  border: 2px solid var(--color-ink);
+  background-color: var(--color-white);
+  background-image: radial-gradient(rgba(19, 56, 36, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+  padding: 0.75rem;
+}
+
+.mainFrame {
+  width: 100%;
+  box-shadow: 10px 10px 0 var(--color-mustard);
+}
+
+.detailFrame {
+  width: min(100%, 20rem);
+  justify-self: end;
+  box-shadow: 8px 8px 0 var(--color-orange);
 }
 
 .mainPhoto,
 .detailPhoto {
   display: block;
-  border: 2px solid var(--color-ink);
-  object-fit: cover;
-}
-
-.mainPhoto {
-  width: 90%;
-  min-height: 29rem;
-  box-shadow: 12px 12px 0 var(--color-mustard);
-}
-
-.detailPhoto {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 45%;
-  height: 15rem;
-  box-shadow: 8px 8px 0 var(--color-orange);
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 .gallery figcaption {
-  position: absolute;
-  top: 1rem;
-  right: -1rem;
+  justify-self: start;
   padding: 0.45rem 0.75rem;
   border: 2px solid var(--color-ink);
   background: var(--color-offwhite);
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
-  transform: rotate(90deg) translateX(100%);
-  transform-origin: top right;
 }
 
 @media (min-width: 900px) {
   .grid {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 
   .content h2 {
-    font-size: 4.5rem;
+    font-size: 4.35rem;
+  }
+
+  .gallery {
+    grid-template-columns: 1fr;
+    padding-right: 1.5rem;
+  }
+
+  .mainFrame {
+    width: 88%;
+  }
+
+  .detailFrame {
+    margin-top: -5rem;
+    width: 54%;
+    position: relative;
+    z-index: 2;
   }
 }
 
-@media (max-width: 560px) {
-  .gallery {
-    min-height: 26rem;
-  }
-
-  .mainPhoto {
-    min-height: 23rem;
-  }
-
-  .detailPhoto {
-    height: 11rem;
+@media (prefers-reduced-motion: reduce) {
+  .route {
+    stroke-dashoffset: 0;
   }
 }

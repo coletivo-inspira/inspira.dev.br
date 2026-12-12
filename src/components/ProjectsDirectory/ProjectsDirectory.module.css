@@ -1,0 +1,320 @@
+.wrapper {
+  display: grid;
+  gap: 2rem;
+}
+
+.taxonomyLegend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.legendItem {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border: var(--border-hairline);
+  background: var(--color-white);
+  box-shadow: 3px 3px 0 rgba(19, 56, 36, 0.1);
+}
+
+.legendTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--color-forest);
+}
+
+.legendDesc {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.filterPanel {
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.25rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  box-shadow: var(--shadow-inspira-soft);
+}
+
+.filterGroup {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.filterLabel {
+  color: var(--color-forest);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.pillButton {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-forest);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-forest);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.pillButton:hover {
+  background: var(--color-mint);
+  transform: translateY(-1px);
+}
+
+.pillButton[aria-pressed="true"] {
+  background: var(--color-lime);
+  border-width: 2px;
+  box-shadow: 2px 2px 0 var(--color-forest);
+}
+
+.selectRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.selectField {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-bg-primary);
+  color: var(--color-forest);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.statusBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.85rem;
+  border-top: var(--border-hairline);
+}
+
+.liveCounter {
+  color: var(--color-forest);
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.clearButton {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-mustard);
+  color: var(--color-forest);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(19, 56, 36, 0.16);
+}
+
+.clearButton:hover {
+  background: var(--color-orange);
+  color: var(--color-white);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  color: var(--color-forest);
+  box-shadow: var(--shadow-inspira-soft);
+  transition: transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.card[data-kind="servico-comercial"] {
+  border-color: var(--color-forest);
+  background: #fdfbf7;
+  box-shadow: 5px 5px 0 var(--color-mustard);
+}
+
+.card[data-kind="produto"] {
+  box-shadow: 5px 5px 0 var(--color-lime);
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--color-forest);
+}
+
+.cardPlate {
+  min-height: 11.5rem;
+  overflow: hidden;
+  border-bottom: 2px solid var(--color-forest);
+  background: var(--color-soft-white);
+}
+
+.cardTopline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.7rem 1rem;
+  border-bottom: var(--border-hairline);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kindTag {
+  padding: 0.16rem 0.5rem;
+  border: 1px solid var(--color-forest);
+  background: var(--color-mint);
+  color: var(--color-forest);
+}
+
+.kindTag[data-kind="servico-comercial"] {
+  background: var(--color-mustard);
+}
+
+.kindTag[data-kind="produto"] {
+  background: var(--color-lime);
+}
+
+.kindTag[data-kind="iniciativa-historica"] {
+  background: var(--color-soft-white);
+}
+
+.pillarTag {
+  color: var(--color-orange);
+}
+
+.cardBody {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 0.65rem;
+  padding: 1.1rem;
+}
+
+.cardEyebrow {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cardTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.cardSummary {
+  color: var(--color-muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.8rem 1.1rem;
+  border-top: var(--border-hairline);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cardMeta {
+  color: var(--color-muted);
+}
+
+.cardLink {
+  font-weight: 800;
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cardLink:hover {
+  color: var(--color-orange);
+}
+
+.emptyState {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  padding: 2rem 1.5rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  box-shadow: var(--shadow-inspira-soft);
+}
+
+.emptyState h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.emptyState p {
+  max-width: 36rem;
+  color: var(--color-muted);
+}
+
+@media (min-width: 680px) {
+  .filterPanel {
+    padding: 1.5rem;
+  }
+
+  .selectRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

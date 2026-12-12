@@ -1,8 +1,15 @@
-import { culturalEvents } from "@/data/events";
+"use client";
+
+import { useMemo } from "react";
+import { useLiveCatalog } from "@/components/CatalogProvider/CatalogProvider";
 import { withBasePath } from "@/lib/basePath";
+import { deriveCulturalEvents } from "@/lib/catalogLive";
 import styles from "./AgendaCultural.module.css";
 
 export function AgendaCultural() {
+  const { snapshot } = useLiveCatalog();
+  const culturalEvents = useMemo(() => deriveCulturalEvents(snapshot), [snapshot]);
+
   return (
     <section id="agenda" className={styles.section} aria-labelledby="agenda-title">
       <div className="section-container">
@@ -35,6 +42,15 @@ export function AgendaCultural() {
               </div>
             </article>
           ))}
+        </div>
+
+        <div className={styles.sectionFoot}>
+          <a className="button buttonSecondary" href={withBasePath("/cultura/")}>
+            Explorar frente Cultura
+          </a>
+          <a className="button buttonSecondary" href={withBasePath("/arquivo-vivo/")}>
+            Ver registros no Arquivo Vivo
+          </a>
         </div>
       </div>
     </section>

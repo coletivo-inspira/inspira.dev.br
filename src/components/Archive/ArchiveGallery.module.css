@@ -1,0 +1,332 @@
+.wrapper {
+  display: grid;
+  gap: 2rem;
+}
+
+.filterPanel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  box-shadow: var(--shadow-inspira-soft);
+}
+
+.filterRowTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.selectField {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.filterLabel {
+  color: var(--color-forest);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-bg-primary);
+  color: var(--color-forest);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pillSection {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.pillButton {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-forest);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-forest);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.pillButton:hover {
+  background: var(--color-mint);
+  transform: translateY(-1px);
+}
+
+.pillButton[aria-pressed="true"] {
+  background: var(--color-lime);
+  border-width: 2px;
+  box-shadow: 2px 2px 0 var(--color-forest);
+}
+
+.statusBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.85rem;
+  border-top: var(--border-hairline);
+}
+
+.liveCounter {
+  color: var(--color-forest);
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.clearButton {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-mustard);
+  color: var(--color-forest);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(19, 56, 36, 0.16);
+}
+
+.clearButton:hover {
+  background: var(--color-orange);
+  color: var(--color-white);
+}
+
+.masonry {
+  column-count: 1;
+  column-gap: 1.25rem;
+}
+
+.masonryItem {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  width: 100%;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  color: var(--color-forest);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-inspira-soft);
+  transition: transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--color-lime);
+}
+
+.cardTrigger {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardTrigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cardTrigger:focus-visible {
+  outline: none;
+}
+
+.card:has(.cardTrigger:focus-visible) {
+  outline: 3px solid var(--color-mustard);
+  outline-offset: 3px;
+}
+
+.cardPlate {
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 2px solid var(--color-forest);
+  background: var(--color-soft-white);
+}
+
+.aspectPortrait .cardPlate {
+  min-height: 17.5rem;
+}
+
+.aspectLandscape .cardPlate {
+  min-height: 11.5rem;
+}
+
+.aspectSquare .cardPlate {
+  min-height: 14rem;
+}
+
+.aspectWide .cardPlate {
+  min-height: 10rem;
+}
+
+.cardBody {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.cardTopMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cardCategory {
+  color: var(--color-orange);
+}
+
+.cardYear {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.cardTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.cardCaption {
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding-top: 0.65rem;
+  border-top: var(--border-hairline);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-forest);
+}
+
+.cardCta {
+  color: var(--color-orange);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.loadMoreBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  border: var(--border-hairline);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.progressText {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.loadMoreButton {
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-lime);
+  color: var(--color-forest);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--color-forest);
+  transition: transform var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.loadMoreButton:hover {
+  background: var(--color-mint);
+  transform: translate(-1px, -1px);
+}
+
+.emptyState {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  padding: 2rem 1.5rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-white);
+  box-shadow: var(--shadow-inspira-soft);
+}
+
+.emptyState h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.emptyState p {
+  max-width: 36rem;
+  color: var(--color-muted);
+}
+
+@media (min-width: 680px) {
+  .filterPanel {
+    padding: 1.5rem;
+  }
+
+  .filterRowTop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .masonry {
+    column-count: 2;
+  }
+}
+
+@media (min-width: 1080px) {
+  .masonry {
+    column-count: 3;
+  }
+}

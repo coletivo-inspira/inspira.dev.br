@@ -1,0 +1,188 @@
+.heroBlock {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  padding-bottom: 3rem;
+  border-bottom: 2px solid var(--color-forest);
+}
+
+.leadQuote {
+  max-width: 38rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-forest);
+}
+
+.attitudeBox {
+  padding: 1.75rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-forest);
+  color: var(--color-offwhite);
+  box-shadow: 8px 8px 0 var(--color-lime);
+}
+
+.attitudeEyebrow {
+  color: var(--color-lime);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.attitudeBox h2 {
+  margin-top: 0.5rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.attitudeBox p:last-child {
+  margin-top: 0.85rem;
+  color: var(--color-mint);
+  font-weight: 700;
+}
+
+.narrativeSection {
+  display: grid;
+  gap: 2.5rem;
+  padding: 3.5rem 0;
+}
+
+.narrativeBody {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+.narrativeBody strong {
+  color: var(--color-forest);
+}
+
+.riverDivider {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.valuesSection {
+  padding: 3rem 0;
+  border-top: 2px solid var(--color-forest);
+}
+
+.valuesHeading h2 {
+  margin-top: 0.5rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2rem, 4.5vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.valuesHeading p:last-child {
+  margin-top: 0.85rem;
+  max-width: 40rem;
+  color: var(--color-muted);
+}
+
+.valuesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 2rem;
+  border-top: var(--border-hairline);
+  border-left: var(--border-hairline);
+}
+
+.valueCard {
+  display: grid;
+  gap: 0.65rem;
+  align-content: start;
+  padding: 1.5rem;
+  border-right: var(--border-hairline);
+  border-bottom: var(--border-hairline);
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.valueCard[data-tone="mint"] {
+  background: rgba(163, 229, 194, 0.35);
+}
+
+.valueCard[data-tone="lime"] {
+  background: rgba(186, 255, 41, 0.25);
+}
+
+.valueMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-orange);
+}
+
+.valueCard h3 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.valueCard p {
+  color: var(--color-muted);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.closingBand {
+  margin-top: 1.5rem;
+  padding: 2rem;
+  border: 2px solid var(--color-forest);
+  background: var(--color-mint);
+  box-shadow: 8px 8px 0 var(--color-mustard);
+}
+
+.closingQuote {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--color-forest);
+}
+
+.closingNote {
+  margin-top: 0.85rem;
+  max-width: 44rem;
+  color: var(--color-forest);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 760px) {
+  .valuesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .heroBlock {
+    grid-template-columns: 1.25fr 0.75fr;
+    align-items: end;
+  }
+
+  .narrativeSection {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+  }
+
+  .valuesGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

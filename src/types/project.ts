@@ -4,10 +4,17 @@ export type ShowcaseTag = "Festas" | "Arte" | "Saude" | "Portfolios";
 
 export type ProjectFilter = "Todos" | ShowcaseTag;
 
-export type ProjectStatus = "Ativo" | "Em desenvolvimento" | "Concluído";
+export type ProjectStatus =
+  | "Ativo"
+  | "Em desenvolvimento"
+  | "Concluído"
+  | "Sazonal"
+  | "Histórico"
+  | "A confirmar";
 
 export interface Project {
   id: string;
+  slug?: string;
   title: string;
   description: string;
   pillar: ProjectPillar;
@@ -19,3 +26,5 @@ export interface Project {
   featured: boolean;
   href?: string;
 }
+
+export type ProjectItem = Project;

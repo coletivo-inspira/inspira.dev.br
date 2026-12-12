@@ -1,3 +1,5 @@
+import { getCatalogSnapshot } from "@/domain/catalog";
+
 export interface ImpactMetric {
   value: string;
   label: string;
@@ -5,7 +7,11 @@ export interface ImpactMetric {
   tone?: "mint" | "lime";
 }
 
-/** Indicadores versionados de transparência/impacto (fallback estático). */
+const totalInitiatives = String(
+  getCatalogSnapshot().initiatives.length,
+).padStart(2, "0");
+
+/** Indicadores versionados de transparência/impacto (fallback estático alimentado pelo catálogo). */
 export const impactMetrics: readonly ImpactMetric[] = [
   {
     value: "02",
@@ -20,9 +26,9 @@ export const impactMetrics: readonly ImpactMetric[] = [
     tone: "lime",
   },
   {
-    value: "06",
+    value: totalInitiatives,
     label: "Iniciativas no hub",
-    description: "Ativas ou em desenvolvimento",
+    description: "Projetos, eventos, produtos e memórias",
     tone: "mint",
   },
 ] as const;

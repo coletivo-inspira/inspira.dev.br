@@ -1,3 +1,6 @@
+import { listInitiatives } from "@/domain/catalog";
+import type { InitiativeRecord } from "@/domain/types";
+
 export interface CulturalEvent {
   id: string;
   title: string;
@@ -9,36 +12,36 @@ export interface CulturalEvent {
   href?: string;
 }
 
-/** Agenda cultural versionada — preparada para contrato dinâmico (INSP-003). */
-export const culturalEvents: readonly CulturalEvent[] = [
-  {
-    id: "carnaboia",
-    title: "Carnaboia",
-    eyebrow: "Festa e ecoturismo",
-    location: "Bonito-MS",
-    when: "Temporada de carnaval",
-    description:
-      "Celebração que conecta música, comunidade e a energia da Capital do Ecoturismo.",
-    status: "Sazonal",
-  },
-  {
-    id: "meu-bloquinho",
-    title: "Meu Bloquinho",
-    eyebrow: "Carnaval de rua",
-    location: "Belo Horizonte-MG",
-    when: "Pré-carnaval e carnaval",
-    description:
-      "Identidade, produção e redes criativas que colocam o carnaval de rua em movimento.",
-    status: "Sazonal",
-  },
-  {
-    id: "olhares-show",
-    title: "Olhares — mostra",
-    eyebrow: "Imagem e memória",
-    location: "Bonito-MS",
-    when: "Em programação",
-    description:
-      "Narrativas visuais que registram pessoas, gestos e paisagens a partir de quem vive o território.",
-    status: "Em breve",
-  },
-] as const;
+function toAgendaStatus(initiative: InitiativeRecord): CulturalEvent["status"] {
+  if (initiative.status === "Sazonal") return "Sazonal";
+  if (initiative.status === "Ativo") return "Confirmado";
+  return "Em breve";
+}
+
+function toAgendaWhen(initiative: InitiativeRecord): string {
+  if (initiative.slug === "carnaboia") return "Temporada de carnaval";
+  if (initiative.slug === "meu-bloquinho") return "Pré-carnaval e carnaval";
+  if (initiative.slug === "olhares") return "Em programação";
+  return initiative.yearLabel;
+}
+
+const AGENDA_SLUGS = new Set(["carnaboia", "meu-bloquinho", "olhares"]);
+
+/** Agenda cultural versionada alimentada pelo catálogo central. */
+export const culturalEvents: readonly CulturalEvent[] = listInitiatives({
+  pillar: "Cultura",
+})
+  .filter((initiative) => AGENDA_SLUGS.has(initiative.slug))
+  .map((initiative) => ({
+    id: initiative.slug,
+    title:
+      initiative.slug === "olhares"
+        ? "Olhares — mostra"
+        : initiative.title,
+    eyebrow: initiative.eyebrow,
+    location: initiative.territory,
+    when: toAgendaWhen(initiative),
+    description: initiative.summary,
+    status: toAgendaStatus(initiative),
+    href: `/projetos/${initiative.slug}/`,
+  }));

@@ -10,26 +10,39 @@ export function Hero() {
   return (
     <section id="inicio" className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.stage}>
-        <Image
-          src={withBasePath("/image/image1.png")}
-          alt="Encontros do Coletivo Inspira junto à água"
-          fill
-          sizes="(min-width: 960px) 46vw, 100vw"
-          className={styles.background}
-          priority
-        />
-        <svg className={styles.nodes} viewBox="0 0 400 280" aria-hidden="true">
-          <g fill="none" stroke="currentColor" strokeWidth="1.4">
-            <path d="M40 180 C 90 120, 140 210, 200 150 S 320 80, 370 140" />
-            <path d="M30 70 C 110 40, 160 110, 240 80" />
-          </g>
-          <g fill="currentColor">
-            <circle cx="40" cy="180" r="4" />
-            <circle cx="200" cy="150" r="5" />
-            <circle cx="370" cy="140" r="4" />
-            <circle cx="240" cy="80" r="3.5" />
-          </g>
-        </svg>
+        <div className={styles.stageHeader}>
+          <span className={styles.stageCode}>ARQ-01 · REGISTRO HISTÓRICO</span>
+          <span className={styles.stageTag}>Bonito-MS</span>
+        </div>
+
+        <div className={styles.stageFrame}>
+          <svg className={styles.nodes} viewBox="0 0 400 280" aria-hidden="true">
+            <g fill="none" stroke="currentColor" strokeWidth="1.4">
+              <path d="M12 240 C 80 210, 140 250, 210 225 S 330 190, 390 220" />
+              <path d="M10 42 C 90 18, 170 65, 255 34 S 350 22, 392 48" />
+            </g>
+            <g fill="currentColor">
+              <circle cx="24" cy="236" r="4" />
+              <circle cx="378" cy="222" r="4" />
+              <circle cx="34" cy="36" r="3.5" />
+              <circle cx="366" cy="42" r="4" />
+            </g>
+          </svg>
+          <div className={styles.photoBox}>
+            <Image
+              src={withBasePath("/image/image1.png")}
+              alt="Registro histórico de infância dos fundadores do Coletivo Inspira"
+              fill
+              sizes="(min-width: 960px) 42vw, 90vw"
+              className={styles.background}
+              priority
+            />
+          </div>
+        </div>
+
+        <p className={styles.stageCaption}>
+          Amizade de infância em Bonito-MS — antes de virar coletivo, já era movimento.
+        </p>
       </div>
 
       <div className={styles.copy}>
@@ -49,6 +62,9 @@ export function Hero() {
         <div className={styles.actions}>
           <a href={withBasePath(hubConfig.manifestoPath)} className="button buttonSecondary">
             Ler o manifesto
+          </a>
+          <a href={withBasePath("/historia/")} className="button buttonPrimary">
+            Explorar nossa história
           </a>
         </div>
       </div>
