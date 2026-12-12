@@ -101,7 +101,7 @@ export async function signInWithMagicLink(
   }
 }
 
-export async function signInWithGoogle(): Promise<AuthActionResult> {
+export async function signInWithSocial(provider: "google" | "github"): Promise<AuthActionResult> {
   const client = getSupabaseClient();
   if (!client) {
     return {
@@ -113,7 +113,7 @@ export async function signInWithGoogle(): Promise<AuthActionResult> {
 
   try {
     const { error } = await client.auth.signInWithOAuth({
-      provider: "google",
+      provider,
       options: {
         redirectTo: getAuthRedirectUrl(),
       },
@@ -131,9 +131,13 @@ export async function signInWithGoogle(): Promise<AuthActionResult> {
       error:
         err instanceof Error
           ? mapAuthErrorToPortuguese(err.message)
-          : "Não foi possível iniciar o login com Google.",
+          : "Não foi possível iniciar o login com o provedor escolhido.",
     };
   }
+}
+
+export async function signInWithGoogle(): Promise<AuthActionResult> {
+  return signInWithSocial("google");
 }
 
 /**
