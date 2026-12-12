@@ -1215,6 +1215,45 @@ async function runBrowserChecks(baseUrl) {
   }
 }
 
+async function runLiveBrowserChecks(baseUrl) {
+  const browser = await launchBrowser();
+  const { cdp } = browser;
+  const errors = [];
+  const supabaseOrigin = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin;
+  const successfulReads = new Set();
+  cdp.on("Network.responseReceived", ({ response }) => {
+    const url = new URL(response.url);
+    if (url.origin === supabaseOrigin && url.pathname.startsWith("/rest/v1/")) {
+      if (response.status >= 200 && response.status < 300) successfulReads.add(url.pathname.split("/").at(-1));
+      else if (response.status >= 400) errors.push("Supabase REST " + response.status + ": " + url.pathname);
+    }
+  });
+  cdp.on("Runtime.exceptionThrown", ({ exceptionDetails }) => errors.push(exceptionDetails.text));
+  async function waitFor(check, description) {
+    for (let i = 0; i < 60; i++) {
+      if (await check()) return;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    throw new Error("Live browser timeout: " + description);
+  }
+  try {
+    await navigateAndWait(cdp, baseUrl + "/historia/", errors);
+    await waitFor(() => successfulReads.has("history_chapters") && successfulReads.has("initiatives") && successfulReads.has("archive_items"), "real catalog responses");
+    assert.deepEqual(errors, []);
+    console.log("Live browser: real Supabase catalog received.");
+    await navigateAndWait(cdp, baseUrl + "/entrar/", errors);
+    await waitFor(() => cdp.evaluate(`(() => { const input = document.querySelector("#auth-email"); return !!input && !input.disabled && /Supabase Auth/.test(document.body.innerText); })()`), "enabled live authentication form");
+    await navigateAndWait(cdp, baseUrl + "/membro/", errors);
+    await waitFor(() => cdp.evaluate(`/Acesso exclusivo para membros autenticados/i.test(document.body.innerText) && !document.querySelector("main [role=tablist]")`), "anonymous member gate");
+    await navigateAndWait(cdp, baseUrl + "/admin/", errors);
+    await waitFor(() => cdp.evaluate(`/Acesso restrito a administradores/i.test(document.body.innerText) && !document.querySelector("main [role=tablist], main form")`), "anonymous admin gate");
+    assert.deepEqual(errors, []);
+    console.log("Live browser: authentication UI and anonymous gates verified (no sign-in or email sent).");
+  } finally {
+    await browser.dispose();
+  }
+}
+
 async function main() {
   if (!fs.existsSync(OUT_DIR) || !fs.existsSync(path.join(OUT_DIR, "index.html"))) {
     throw new Error(
@@ -1227,7 +1266,8 @@ async function main() {
   const { server, baseUrl } = await startStaticServer();
   try {
     await verifyRoutesAndLinks(baseUrl);
-    await runBrowserChecks(baseUrl);
+    if (process.env.PREVIEW_LIVE_SMOKE === "1") await runLiveBrowserChecks(baseUrl);
+    else await runBrowserChecks(baseUrl);
     console.log("ALL PREVIEW VERIFICATION GATES PASSED.");
   } finally {
     await new Promise((resolve) => server.close(resolve));

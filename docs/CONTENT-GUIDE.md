@@ -31,7 +31,7 @@ Os arquivos abaixo funcionam como **adapters** ou configurações complementares
 Há dois caminhos compatíveis entre si:
 
 - **Via catálogo ao vivo (Supabase + Painel Admin):** membros autenticados podem propor iniciativas pelo Portal de Membros (`/membro/`), que entram com status `Pendente` e privacidade garantida por RLS; após revisão e aprovação em `/admin/` (ou criação direta pelo administrador), a iniciativa passa a aparecer imediatamente na leitura ao vivo e ganha ficha dedicada na rota `/projetos/ver/?slug=<slug>`. Veja `docs/SUPABASE-SETUP-PT.md`.
-- **Via catálogo versionado estático (fallback e seed):** para atualizar a base estática do repositório (e o seed em `supabase/migrations/202612120003_seed_catalog.sql`), siga os passos abaixo:
+- **Via catálogo versionado estático (fallback e seed):** para atualizar a base estática do repositório (e o seed em `supabase/migrations/20261212120110_seed_catalog.sql`), siga os passos abaixo:
 
 1. Cadastre primeiro o registro de mídia (ou prancha `"editorial-representation"`) correspondente em `src/data/archive.ts`.
 2. Inclua ou edite o objeto em `src/data/initiatives.ts`:

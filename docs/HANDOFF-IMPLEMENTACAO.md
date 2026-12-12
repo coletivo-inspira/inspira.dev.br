@@ -76,14 +76,14 @@ Todas as decisões abaixo foram confirmadas diretamente pelo usuário nas duas e
 
 | Área / Requisito | Status | O que existe no repositório | O que falta fazer |
 | --- | --- | --- | --- |
-| **R1 · Schema, RLS, Seed e Guia PT** | 🟡 **Parcial** | `supabase/migrations/202612120001_initial_schema.sql`, `202612120002_rls_and_storage.sql`, `202612120003_seed_catalog.sql`, `.env.example`, `.gitignore`, `docs/SUPABASE-SETUP-PT.md`, `src/domain/sqlSeed.test.ts` | Constraint C-08a corrigida e testada; falta criar projeto Supabase real, aplicar migrações/seed e validar RLS. |
+| **R1 · Schema, RLS, Seed e Guia PT** | 🟡 **Parcial** | `supabase/migrations/20261212120102_initial_schema.sql`, `20261212120106_rls_and_storage.sql`, `20261212120110_seed_catalog.sql`, `.env.example`, `.gitignore`, `docs/SUPABASE-SETUP-PT.md`, `src/domain/sqlSeed.test.ts` | Constraint C-08a corrigida e testada; falta criar projeto Supabase real, aplicar migrações/seed e validar RLS. |
 | **R2 · Auth e Portal de Membro** | 🟡 **Parcial** | `src/lib/supabase/client.ts`, `auth.ts`, `types.ts`, `/entrar/` (`AuthPanel.tsx` + 6 testes), `/membro/` (`MemberPortalClient.tsx` + 5 testes), `Header.tsx` e `Footer.tsx` com links dinâmicos | C-03 corrigido e testado; falta validar Auth e portal com Supabase real. |
 | **R3 · Leitura ao Vivo, Fallback e Painel Admin** | 🟡 **Parcial** | `src/lib/catalogLive.ts` (+ 5 testes), `CatalogProvider.tsx`, `/projetos/ver/`, páginas públicas com leitura ao vivo + fallback, `/admin/` (`AdminPanelClient.tsx` + 6 abas: `AdminChaptersTab`, `AdminInitiativesTab`, `AdminArchiveTab`, `AdminLinksTab`, `AdminApprovalsTab`, `AdminUsersTab` + 7 testes) | C-03/C-04/C-06/C-07 corrigidos e testados; falta validação ao vivo com Supabase real. |
 | **R4 · Upload e Curadoria no Storage** | 🟡 **Parcial** | `src/lib/mediaSanitizer.ts` (+ 9 testes), `AdminArchiveTab.tsx`, bucket `arquivo-vivo` (10 MB, JPEG/PNG/WebP/PDF) | C-01/C-02/C-05/C-08b corrigidos e testados; falta validar upload/Storage real. |
 | **R5 · Integridade, Testes, Preview e Docs** | 🟡 **Parcial** | `scripts/verify-preview.mjs` atualizado e passando antes das correções acima; `docs/` completos | Regressões adicionadas; typecheck, testes e build aprovados. Prévia verificada e artefato publicado somente no CI do PR; análise de dependências pendente. |
 | **Ambiente real (Postgres/Auth/Storage ao vivo)** | ⬜ **Não iniciado** | Guia pronto em `docs/SUPABASE-SETUP-PT.md` | Depende da criação do projeto Supabase pelo usuário e configuração de `.env.local` / GitHub Actions. |
 
-> **Nota de conferência:** a auditoria do Gate 2 (`C-01`–`C-08b`) foi reportada pela equipe pausada com base nos arquivos atuais; o próximo agente deve inspecionar diretamente as linhas citadas em `src/lib/mediaSanitizer.ts`, `src/lib/supabase/queries.ts`, `src/lib/catalogLive.ts`, `supabase/migrations/202612120001_initial_schema.sql` e nos componentes de exibição antes de editar.
+> **Nota de conferência:** a auditoria do Gate 2 (`C-01`–`C-08b`) foi reportada pela equipe pausada com base nos arquivos atuais; o próximo agente deve inspecionar diretamente as linhas citadas em `src/lib/mediaSanitizer.ts`, `src/lib/supabase/queries.ts`, `src/lib/catalogLive.ts`, `supabase/migrations/20261212120102_initial_schema.sql` e nos componentes de exibição antes de editar.
 
 ---
 
@@ -107,7 +107,7 @@ Executar nesta ordem na branch `feat/memoria-viva-supabase`:
    - Pronto quando: novos testes cobrindo `recibo_pix.jpg`, `ficha_inscricao_preenchida.pdf`, JPEG renomeado como `.pdf` com `type: ""`, JPEG `segmentLength < 2` e chunk PNG minúsculo passam em `npm test`.
 
 3. **[Concluído · regressão aprovada] [C-08a · Baixa] Refinar constraint `archive_publish_guardrail` na migration**
-   - Arquivo: `supabase/migrations/202612120001_initial_schema.sql`
+   - Arquivo: `supabase/migrations/20261212120102_initial_schema.sql`
    - O que fazer: garantir que quando `media->>'type' = 'local'` e `media->>'mediaType'` for omitido (ou diferente de `'document'`) com `file_mime_type IS NULL`, `exif_stripped = true` continue exigido. Validar também `src/domain/sqlSeed.test.ts`.
    - Pronto quando: `src/domain/sqlSeed.test.ts` passa e a constraint não deixa brecha para imagem local sem `exif_stripped = true`.
 
@@ -142,10 +142,11 @@ Executar nesta ordem na branch `feat/memoria-viva-supabase`:
 Seguir o passo a passo completo em [`docs/SUPABASE-SETUP-PT.md`](file:///d:/IA/Coletivo%20Inspira/inspira.dev.br/docs/SUPABASE-SETUP-PT.md):
 1. Criar o projeto no Supabase (região recomendada: `South America (São Paulo)`).
 2. Copiar **Project URL** e **anon / public key** (NUNCA usar `service_role` no front-end).
-3. Aplicar as 3 migrações em ordem no SQL Editor ou via `supabase db push`:
-   - `202612120001_initial_schema.sql`
-   - `202612120002_rls_and_storage.sql`
-   - `202612120003_seed_catalog.sql`
+3. Aplicar as 4 migrações em ordem no SQL Editor ou via `supabase db push`:
+   - `20261212120102_initial_schema.sql`
+   - `20261212120106_rls_and_storage.sql`
+   - `20261212120110_seed_catalog.sql`
+   - `20261212120234_harden_function_execute.sql`
 4. Configurar **Authentication → URL Configuration** com `http://localhost:3000/entrar/` e `https://inspira.dev.br/entrar/` (preservando a barra final) e configurar **Google OAuth** no Google Cloud Console + Supabase.
 5. Fazer o primeiro login em `/entrar/` e rodar o `UPDATE public.profiles SET role = 'admin' WHERE email = '...';` no SQL Editor para promover o primeiro administrador.
 6. Para deploy automatizado futuro no GitHub Actions, cadastrar `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` como **Repository Variables** em Settings → Actions → Variables (sem expor `service_role`).
@@ -201,3 +202,6 @@ SUA MISSÃO AGORA (EM PORTUGUÊS):
    - `node scripts/verify-preview.mjs`
 4. Atualize `docs/HANDOFF-IMPLEMENTACAO.md` marcando os itens concluídos, faça commit na branch `feat/memoria-viva-supabase` (sem push na `main`) e entregue a prévia revisável no Pull Request, indicando claramente o que depende apenas das ações manuais do usuário no painel do Supabase (Seção 6).
 ```
+
+## Atualização de provisionamento (12/12/2026)
+O projeto real está ativo e as quatro migrações foram aplicadas e reconciliadas. O CI 48972115774 passou, inclusive Data API real. Ver [SUPABASE-PROVISIONAMENTO.md](SUPABASE-PROVISIONAMENTO.md) para evidências e pendências atualizadas. Não reaplicar o seed ao banco em uso.

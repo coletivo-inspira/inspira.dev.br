@@ -43,20 +43,28 @@ function readMigration(filename: string): string {
 }
 
 describe("M1-DB: SQL migrations, RLS, Storage, Seed & Env security", () => {
-  it("contains all 3 versioned migrations in supabase/migrations/", () => {
+  it("contains all 4 hosted migration versions in supabase/migrations/", () => {
     expect(
-      fs.existsSync(path.join(MIGRATIONS_DIR, "202612120001_initial_schema.sql")),
+      fs.existsSync(path.join(MIGRATIONS_DIR, "20261212120102_initial_schema.sql")),
     ).toBe(true);
     expect(
-      fs.existsSync(path.join(MIGRATIONS_DIR, "202612120002_rls_and_storage.sql")),
+      fs.existsSync(path.join(MIGRATIONS_DIR, "20261212120106_rls_and_storage.sql")),
     ).toBe(true);
     expect(
-      fs.existsSync(path.join(MIGRATIONS_DIR, "202612120003_seed_catalog.sql")),
+      fs.existsSync(path.join(MIGRATIONS_DIR, "20261212120110_seed_catalog.sql")),
     ).toBe(true);
+    const hardening = readMigration("20261212120234_harden_function_execute.sql");
+    expect(hardening).toContain("FROM PUBLIC, anon");
+    expect(fs.readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith(".sql")).sort()).toEqual([
+      "20261212120102_initial_schema.sql",
+      "20261212120106_rls_and_storage.sql",
+      "20261212120110_seed_catalog.sql",
+      "20261212120234_harden_function_execute.sql",
+    ]);
   });
 
   it("defines all 10 tables, triggers, MIME allowlist, and archive_publish_guardrail in initial_schema.sql", () => {
-    const schemaSql = readMigration("202612120001_initial_schema.sql");
+    const schemaSql = readMigration("20261212120102_initial_schema.sql");
 
     for (const table of EXPECTED_TABLES) {
       expect(schemaSql).toMatch(
@@ -96,7 +104,7 @@ describe("M1-DB: SQL migrations, RLS, Storage, Seed & Env security", () => {
   });
 
   it("enables RLS on all 10 tables, isolates member_registrations, defines approve_initiative_submission and arquivo-vivo bucket", () => {
-    const rlsSql = readMigration("202612120002_rls_and_storage.sql");
+    const rlsSql = readMigration("20261212120106_rls_and_storage.sql");
 
     // is_admin()
     expect(rlsSql).toMatch(/CREATE OR REPLACE FUNCTION public\.is_admin\(\)/);
@@ -143,7 +151,7 @@ describe("M1-DB: SQL migrations, RLS, Storage, Seed & Env security", () => {
   });
 
   it("seeds all 7 chapters, 23 initiatives, 27 archive items, and relational links faithfully", () => {
-    const seedSql = readMigration("202612120003_seed_catalog.sql");
+    const seedSql = readMigration("20261212120110_seed_catalog.sql");
 
     // 7 chapters
     expect(historyChapters).toHaveLength(7);
@@ -224,7 +232,7 @@ describe("M1-DB: SQL migrations, RLS, Storage, Seed & Env security", () => {
 
 describe("Gate 2: C-08a", () => {
   it("exige EXIF para mídia local mesmo quando MIME e mediaType estão ausentes", () => {
-    const sql = readMigration("202612120001_initial_schema.sql");
+    const sql = readMigration("20261212120102_initial_schema.sql");
     const guard = sql.slice(sql.indexOf("CONSTRAINT archive_publish_guardrail CHECK"), sql.indexOf("CREATE INDEX IF NOT EXISTS archive_items_project_slug_idx"));
     expect(guard.replace(/\s+/g, " ")).toContain(
       "AND ( coalesce(media->>'type', '') <> 'local' OR coalesce(media->>'mediaType', '') = 'document' )",

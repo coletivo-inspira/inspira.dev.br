@@ -29,7 +29,7 @@ Outros comandos:
 
 O portal suporta autenticação (Link Mágico por e-mail e Google OAuth via PKCE), leitura ao vivo client-side (`src/lib/catalogLive.ts` + `CatalogProvider`) e persistência no Supabase com **fallback automático para os dados estáticos** (`src/data/`) quando `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` não estão configuradas ou em falha de rede.
 
-- **Guia passo a passo em português:** [`docs/SUPABASE-SETUP-PT.md`](./docs/SUPABASE-SETUP-PT.md) (criação do projeto, `.env.local`, aplicação das 3 migrações em `supabase/migrations/`, Redirect URLs, Google OAuth, promoção do primeiro administrador e operação).
+- **Guia passo a passo em português:** [`docs/SUPABASE-SETUP-PT.md`](./docs/SUPABASE-SETUP-PT.md) (criação do projeto, `.env.local`, aplicação das 4 migrações em `supabase/migrations/`, Redirect URLs, Google OAuth, promoção do primeiro administrador e operação).
 - **Segurança:** nunca coloque `service_role` no código cliente nem em variáveis `NEXT_PUBLIC_*`. Copie `.env.example` para `.env.local`.
 - **Fluxo de aprovação e privacidade:** envios no Portal de Membros (`/membro/`) entram como `Pendente`; somente iniciativas aprovadas pelo Admin (`/admin/`) se tornam públicas, enquanto inscrições em projetos sociais e manifestações de interesse permanecem estritamente privadas ao próprio membro e administradores via RLS.
 - **Curadoria do Arquivo Vivo e EXIF:** uploads no bucket `arquivo-vivo` (JPEG, PNG, WebP e PDF) exigem autorização de uso, procedência e grau de confirmação antes da publicação, removem metadados EXIF automaticamente (`src/lib/mediaSanitizer.ts`) e bloqueiam planilhas de convidados, dados financeiros, dados clínicos e formulários preenchidos.
