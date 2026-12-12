@@ -2,7 +2,7 @@
 
 **Branch de trabalho:** `feat/memoria-viva-supabase` (baseada em `main`, sem publicar em produção)  
 **Data de referência:** 2026-12-12  
-**Status geral:** Fase 1 concluída e verificada · Fase 2: correções do Gate 2 implementadas na branch, **aguardando revalidação automatizada e provisionamento do Supabase real**.
+**Status geral:** Fase 1 concluída e verificada · Fase 2: correções do Gate 2 implementadas na branch, **Gate 2 aprovado no CI; aguardando revisão, análise de dependências e provisionamento do Supabase real**.
 
 ---
 
@@ -80,7 +80,7 @@ Todas as decisões abaixo foram confirmadas diretamente pelo usuário nas duas e
 | **R2 · Auth e Portal de Membro** | 🟡 **Parcial** | `src/lib/supabase/client.ts`, `auth.ts`, `types.ts`, `/entrar/` (`AuthPanel.tsx` + 6 testes), `/membro/` (`MemberPortalClient.tsx` + 5 testes), `Header.tsx` e `Footer.tsx` com links dinâmicos | C-03 corrigido e testado; falta validar Auth e portal com Supabase real. |
 | **R3 · Leitura ao Vivo, Fallback e Painel Admin** | 🟡 **Parcial** | `src/lib/catalogLive.ts` (+ 5 testes), `CatalogProvider.tsx`, `/projetos/ver/`, páginas públicas com leitura ao vivo + fallback, `/admin/` (`AdminPanelClient.tsx` + 6 abas: `AdminChaptersTab`, `AdminInitiativesTab`, `AdminArchiveTab`, `AdminLinksTab`, `AdminApprovalsTab`, `AdminUsersTab` + 7 testes) | C-03/C-04/C-06/C-07 corrigidos e testados; falta validação ao vivo com Supabase real. |
 | **R4 · Upload e Curadoria no Storage** | 🟡 **Parcial** | `src/lib/mediaSanitizer.ts` (+ 9 testes), `AdminArchiveTab.tsx`, bucket `arquivo-vivo` (10 MB, JPEG/PNG/WebP/PDF) | C-01/C-02/C-05/C-08b corrigidos e testados; falta validar upload/Storage real. |
-| **R5 · Integridade, Testes, Preview e Docs** | 🟡 **Parcial** | `scripts/verify-preview.mjs` atualizado e passando antes das correções acima; `docs/` completos | Regressões adicionadas; typecheck, testes e build aprovados. Revalidação do navegador e análise de dependências pendentes. |
+| **R5 · Integridade, Testes, Preview e Docs** | 🟡 **Parcial** | `scripts/verify-preview.mjs` atualizado e passando antes das correções acima; `docs/` completos | Regressões adicionadas; typecheck, testes e build aprovados. Prévia verificada e artefato publicado somente no CI do PR; análise de dependências pendente. |
 | **Ambiente real (Postgres/Auth/Storage ao vivo)** | ⬜ **Não iniciado** | Guia pronto em `docs/SUPABASE-SETUP-PT.md` | Depende da criação do projeto Supabase pelo usuário e configuração de `.env.local` / GitHub Actions. |
 
 > **Nota de conferência:** a auditoria do Gate 2 (`C-01`–`C-08b`) foi reportada pela equipe pausada com base nos arquivos atuais; o próximo agente deve inspecionar diretamente as linhas citadas em `src/lib/mediaSanitizer.ts`, `src/lib/supabase/queries.ts`, `src/lib/catalogLive.ts`, `supabase/migrations/202612120001_initial_schema.sql` e nos componentes de exibição antes de editar.
@@ -89,7 +89,7 @@ Todas as decisões abaixo foram confirmadas diretamente pelo usuário nas duas e
 
 ## 5. Checklist Ordenada de Tarefas Restantes
 
-> Gate 2: itens 1–5 implementados e aprovados em testes automatizados (125/125, 18 arquivos). No [CI 48970069385](https://github.com/coletivo-inspira/inspira.dev.br/actions/runs/48970069385), commit `0e2b27b`, typecheck, testes e build com `UV_THREADPOOL_SIZE=1` passaram; a prévia aprovou CNAME, privacidade/EXIF/segredos, 36 rotas HTTP e 34 links, mas o Chromium não iniciou por ausência de sandbox no runner Ubuntu. Foi adicionada opção explícita de execução sem sandbox exclusivamente no runner Linux descartável do GitHub Actions; a revalidação integral ainda é necessária. O lockfile foi sincronizado com o npm e o teste de edição do capítulo aguarda a hidratação do formulário. O npm reportou 10 vulnerabilidades (3 moderadas, 6 altas, 1 crítica); investigar antes de produção. A edição foi realizada pelo GitHub, sem acesso ao diretório Windows. Nenhuma publicação em produção foi autorizada.
+> Gate 2: itens 1–6 concluídos. [CI 48970214915](https://github.com/coletivo-inspira/inspira.dev.br/actions/runs/48970214915), commit `d1ae9f5`: `npm run typecheck`, `npm test` (125/125 em 18 arquivos), `UV_THREADPOOL_SIZE=1 npm run build` (38 páginas estáticas) e `node scripts/verify-preview.mjs` passaram com saída 0. Verificador: CNAME íntegro, 366 arquivos auditados, 36 rotas HTTP 200, 34 links, 18 rotas desktop/mobile, foco/teclado, movimento reduzido, fallback, Auth/Membro/Admin, filtros/Lightbox. [Prévia estática (ZIP)](https://github.com/coletivo-inspira/inspira.dev.br/actions/runs/48970214915/artifacts/16614997113) disponível por 7 dias. O lockfile foi sincronizado; o teste de edição de capítulo aguarda hidratação. O Chromium usa `--no-sandbox` somente com opção explícita no runner Linux descartável do CI (não no navegador local ou produção). O npm reportou 10 vulnerabilidades (3 moderadas, 6 altas, 1 crítica); investigar antes de produção. Edição via GitHub, sem acesso ao diretório Windows. Nenhuma publicação em produção foi autorizada. O teste real do Supabase (item 7) permanece pendente.
 
 Executar nesta ordem na branch `feat/memoria-viva-supabase`:
 
@@ -124,7 +124,7 @@ Executar nesta ordem na branch `feat/memoria-viva-supabase`:
      - `C-06`: validar/filtrar registros com `media` nula/inválida ou URL bloqueada ao montar o snapshot (ou proteger com fallback editorial seguro) para que nenhum erro síncrono derrube o React.
    - Pronto quando: testes de `catalogLive.test.tsx` provam vínculo via `archive_initiative_links`, ordenação consistente e resiliência com item corrompido.
 
-6. **Revalidação completa pós-correções**
+6. **[Concluído · CI aprovado] Revalidação completa pós-correções**
    - Rodar e confirmar saída `0` em todos:
      - `npm run typecheck`
      - `npm test`
@@ -132,7 +132,7 @@ Executar nesta ordem na branch `feat/memoria-viva-supabase`:
      - `node scripts/verify-preview.mjs` (fora do sandbox, com servidor local liberado)
    - Se possível, verificar no navegador local (`/`, `/historia/`, `/arquivo-vivo/`, `/entrar/`, `/membro/`, `/admin/`) e atualizar `docs/HANDOFF-IMPLEMENTACAO.md` caso algo mude.
 
-7. **Teste ponta a ponta em Supabase real (após o usuário criar o projeto)**
+7. **[Pendente · ação manual] Teste ponta a ponta em Supabase real (após o usuário criar o projeto)**
    - Com `.env.local` preenchido pelo usuário: validar login por Link Mágico e Google OAuth em `/entrar/`, envio no `/membro/`, promoção do 1º admin via SQL Editor, aprovação de iniciativa e upload de foto/PDF no `/admin/`, e reflexo imediato na leitura ao vivo em `/projetos/ver/?slug=...`, `/historia/` e `/arquivo-vivo/`.
 
 ---
