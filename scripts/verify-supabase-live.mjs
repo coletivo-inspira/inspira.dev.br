@@ -20,3 +20,11 @@ for (const table of ["profiles", "initiative_submissions", "member_registrations
 const rpc = await fetch(base + "/rest/v1/rpc/approve_initiative_submission", { method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({p_submission_id:"00000000-0000-4000-8000-000000000000",p_admin_notes:null}),signal:AbortSignal.timeout(15000) });
 if (![401,403,404].includes(rpc.status)) throw new Error("Anonymous approval RPC must be denied: " + rpc.status);
 console.log("Live API verification passed.");
+
+const authSettings = await fetch(base + "/auth/v1/settings", { headers, signal: AbortSignal.timeout(15000) });
+if (!authSettings.ok) throw new Error("Auth settings endpoint: " + authSettings.status);
+const auth = await authSettings.json();
+console.log("Auth provider email enabled:", auth.external?.email === true);
+console.log("Auth provider Google enabled:", auth.external?.google === true);
+if (auth.external?.email !== true) console.warn("Email provider not enabled; configure Auth before release.");
+if (auth.external?.google !== true) console.warn("Google OAuth not enabled; configure Auth before release.");
