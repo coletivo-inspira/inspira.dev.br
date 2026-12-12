@@ -117,30 +117,34 @@ O portal usa `flowType: "pkce"` com `trailingSlash: true` e página dedicada de 
 No painel do Supabase, acesse **Authentication → URL Configuration**:
 
 1. **Site URL:**
-   - Em desenvolvimento local: `http://localhost:3000/entrar/`
-   - Em produção: `https://inspira.dev.br/entrar/`
+   - `https://inspira.dev.br/entrar/` (fixa em produção; não trocar para localhost ao testar).
 2. **Redirect URLs** (adicione todas as URLs exatas abaixo, preservando a barra final `/` por causa de `trailingSlash: true`):
    - `http://localhost:3000/entrar/`
    - `http://127.0.0.1:3000/entrar/`
    - `https://inspira.dev.br/entrar/`
-   - *(Opcional para prévia estática em outra porta, ex. `npx serve out -l 4173` ou porta aleatória local):* adicione também `http://127.0.0.1:4173/entrar/` ou `http://localhost:4173/entrar/` caso teste login na prévia estática.
+   - `http://localhost:4173/entrar/`
+   - `http://127.0.0.1:4173/entrar/`
+   - Não adicionar curingas nem portas aleatórias para autenticação.
 
 ### 4.2 Link Mágico por e-mail (PKCE)
 
 1. Acesse **Authentication → Providers → Email**.
-2. Mantenha **Enable Email provider** ativado.
-3. Em **Authentication → Email Templates → Magic Link**, confira se o template utiliza o fluxo padrão (`{{ .ConfirmationURL }}`), que redireciona o usuário para `/entrar/` com troca PKCE automática no navegador.
+2. Mantenha **Enable Email provider** e cadastro de novos usuários ativados, com confirmação de e-mail.
+3. Em **Authentication → Email Templates → Magic Link**, use o template em [`supabase/email-templates/magic-link.html`](../supabase/email-templates/magic-link.html), assunto **Seu link de acesso ao Coletivo Inspira**. Preserve `{{ .ConfirmationURL }}`; abra o link no mesmo navegador que o solicitou, pois o verificador PKCE fica nele.
+4. Para novos membros, aplique também o template em [`supabase/email-templates/confirm-signup.html`](../supabase/email-templates/confirm-signup.html), assunto **Confirme seu acesso ao Coletivo Inspira**.
+5. Verifique expiração e rate limits no Dashboard. O SMTP padrão hospedado é destinado a testes e tem restrições de destinatários; para inscrições públicas, configure um SMTP transacional com remetente institucional verificado (SPF/DKIM) e mantenha os segredos somente no painel. Não contratar serviço sem aprovação.
 
 ### 4.3 Provedor Google OAuth
 
-1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e selecione (ou crie) um projeto.
-2. Em **APIs & Services → OAuth consent screen**, configure a tela de consentimento com o nome **Coletivo Inspira**, e-mail de suporte e domínio autorizado (`inspira.dev.br` e `supabase.co`).
+1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e selecione um projeto exclusivo do portal ou crie **Coletivo Inspira — Portal Institucional**. Não modificar VitrineInspira.
+2. Em **Google Auth Platform → Branding/Audience/Data Access**, configure **Coletivo Inspira**, público externo, e-mail institucional autorizado, domínio `inspira.dev.br`, escopos mínimos `openid`, `email`, `profile`. Verifique exigências de domínio e publicação do Google; use somente páginas de privacidade e termos existentes e verificadas. Não inventar URLs.
 3. Em **APIs & Services → Credentials → Create Credentials → OAuth client ID**, escolha **Web application**.
 4. Em **Authorized JavaScript origins**, adicione:
    - `http://localhost:3000`
+   - `http://127.0.0.1:3000`
    - `https://inspira.dev.br`
 5. Em **Authorized redirect URIs**, adicione a URI exata do callback do Supabase:
-   - `https://<seu-project-ref>.supabase.co/auth/v1/callback`
+   - `https://wbudnllduhjewlxhxdzj.supabase.co/auth/v1/callback` (portal atual)
 6. Copie o **Client ID** e o **Client Secret** gerados no Google Cloud Console.
 7. Volte ao painel do Supabase em **Authentication → Providers → Google**, ative o provedor, cole **Client ID** e **Client Secret** e clique em **Save**.
 
