@@ -123,7 +123,7 @@ export function AuthPanel() {
       setStatusMessage({
         tone: "warning",
         title: "Modo de prévia estática ativo",
-        body: "O login com Google requer a configuração das variáveis do Supabase.",
+        body: `O login com ${provider === "google" ? "Google" : "GitHub"} requer a configuração das variáveis do Supabase.`,
       });
       return;
     }

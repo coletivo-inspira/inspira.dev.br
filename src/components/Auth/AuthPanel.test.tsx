@@ -14,7 +14,7 @@ vi.mock("@/lib/supabase/auth", () => ({
   resolveAuthCallback: vi.fn(),
   getCurrentUserSession: vi.fn(),
   signInWithMagicLink: vi.fn(),
-  signInWithGoogle: vi.fn(),
+  signInWithSocial: vi.fn(),
   signOutUser: vi.fn(),
 }));
 
@@ -45,7 +45,7 @@ describe("AuthPanel", () => {
       ok: true,
       error: null,
     });
-    vi.mocked(authModule.signInWithGoogle).mockResolvedValue({
+    vi.mocked(authModule.signInWithSocial).mockResolvedValue({
       ok: true,
       error: null,
     });
@@ -73,6 +73,9 @@ describe("AuthPanel", () => {
     ).toBeDisabled();
     expect(
       screen.getByRole("button", { name: /Entrar com Google/i }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /Entrar com GitHub/i }),
     ).toBeDisabled();
   });
 
@@ -116,7 +119,7 @@ describe("AuthPanel", () => {
   });
 
   it("inicia login com Google e exibe erro caso falhe", async () => {
-    vi.mocked(authModule.signInWithGoogle).mockResolvedValueOnce({
+    vi.mocked(authModule.signInWithSocial).mockResolvedValueOnce({
       ok: false,
       error: "Falha simulada no Google OAuth.",
     });
@@ -133,11 +136,37 @@ describe("AuthPanel", () => {
     fireEvent.click(googleButton);
 
     await waitFor(() => {
-      expect(authModule.signInWithGoogle).toHaveBeenCalledTimes(1);
+      expect(authModule.signInWithSocial).toHaveBeenCalledWith("google");
     });
 
     expect(
       await screen.findByText(/Falha simulada no Google OAuth\./i),
+    ).toBeInTheDocument();
+  });
+
+  it("inicia login com GitHub e exibe erro caso falhe", async () => {
+    vi.mocked(authModule.signInWithSocial).mockResolvedValueOnce({
+      ok: false,
+      error: "Falha simulada no GitHub OAuth.",
+    });
+
+    render(<AuthPanel />);
+
+    const githubButton = await screen.findByRole("button", {
+      name: /Entrar com GitHub/i,
+    });
+    await waitFor(() => {
+      expect(githubButton).not.toBeDisabled();
+    });
+
+    fireEvent.click(githubButton);
+
+    await waitFor(() => {
+      expect(authModule.signInWithSocial).toHaveBeenCalledWith("github");
+    });
+
+    expect(
+      await screen.findByText(/Falha simulada no GitHub OAuth\./i),
     ).toBeInTheDocument();
   });
 
