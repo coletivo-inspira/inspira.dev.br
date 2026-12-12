@@ -32,6 +32,12 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v6
 
+      - name: Diagnose lockfile portability (temporary, PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          git diff -- package-lock.json
+
       - name: Install dependencies
         run: npm ci
 
