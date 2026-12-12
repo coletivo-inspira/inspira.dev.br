@@ -6,7 +6,7 @@ import { withBasePath } from "@/lib/basePath";
 import {
   getCurrentUserSession,
   resolveAuthCallback,
-  signInWithGoogle,
+  signInWithSocial,
   signInWithMagicLink,
   signOutUser,
 } from "@/lib/supabase/auth";
@@ -118,7 +118,7 @@ export function AuthPanel() {
     }
   };
 
-  const handleGoogleLogin = async () => {
+  const handleSocialLogin = async (provider: "google" | "github") => {
     if (!configured) {
       setStatusMessage({
         tone: "warning",
@@ -132,11 +132,11 @@ export function AuthPanel() {
     setStatusMessage(null);
 
     try {
-      const result = await signInWithGoogle();
+      const result = await signInWithSocial(provider);
       if (!result.ok) {
         setStatusMessage({
           tone: "error",
-          title: "Não foi possível iniciar o login com Google",
+          title: `Não foi possível iniciar o login com ${provider === "google" ? "Google" : "GitHub"}`,
           body: result.error ?? "Tente novamente em alguns instantes.",
         });
       }
@@ -293,7 +293,7 @@ export function AuthPanel() {
           <section className={styles.card} aria-labelledby="auth-login-heading">
             <div className={styles.cardHeader}>
               <h2 id="auth-login-heading" className={styles.cardTitle}>
-                Acessar com e-mail ou Google
+                Acessar sua conta
               </h2>
               <span
                 className={`${styles.badge} font-mono-tabular`}
@@ -305,7 +305,7 @@ export function AuthPanel() {
 
             <p className={styles.cardDescription}>
               Entre sem senha usando um link mágico enviado ao seu e-mail ou
-              conecte-se com sua conta Google.
+              conecte-se com sua conta Google ou GitHub.
             </p>
 
             <form
@@ -353,12 +353,20 @@ export function AuthPanel() {
               <button
                 type="button"
                 className={styles.oauthButton}
-                onClick={() => void handleGoogleLogin()}
+                onClick={() => void handleSocialLogin("google")}
                 disabled={!configured || isStartingOAuth || isInitializing}
               >
                 {isStartingOAuth
                   ? "Conectando ao Google..."
                   : "Entrar com Google"}
+              </button>
+              <button
+                type="button"
+                className={styles.oauthButton}
+                onClick={() => void handleSocialLogin("github")}
+                disabled={!configured || isStartingOAuth || isInitializing}
+              >
+                Entrar com GitHub
               </button>
             </div>
           </section>
