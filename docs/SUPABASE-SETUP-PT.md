@@ -60,11 +60,11 @@ Como o site usa exportação estática do Next.js (`output: "export"`), as vari�
 
 ---
 
-## Passo 3 — Aplicar as 3 migrações versionadas em `supabase/migrations/`
+## Passo 3 — Aplicar as 4 migrações versionadas em `supabase/migrations/`
 
 As migrações SQL ficam versionadas em `supabase/migrations/` e devem ser aplicadas **exatamente nesta ordem**:
 
-1. **`202612120001_initial_schema.sql`**
+1. **`20261212120102_initial_schema.sql`**
    - Cria extensão `pgcrypto`, triggers de `updated_at`, criação automática de perfil (`on_auth_user_created`) e proteção contra auto-promoção de papel (`prevent_non_admin_role_change`).
    - Cria as 10 tabelas do sistema:
      - `public.profiles` (`role`: `'admin' | 'member'`);
@@ -74,14 +74,18 @@ As migrações SQL ficam versionadas em `supabase/migrations/` e devem ser aplic
      - `public.chapter_initiatives`, `public.chapter_archive_items`, `public.initiative_relations`, `public.archive_initiative_links` (vínculos entre capítulos, acervo e iniciativas);
      - `public.initiative_submissions` (propostas de novas iniciativas enviadas por membros);
      - `public.member_registrations` (inscrições em projetos sociais e manifestações de interesse — estritamente privadas).
-2. **`202612120002_rls_and_storage.sql`**
+2. **`20261212120106_rls_and_storage.sql`**
    - Define `public.is_admin()` (`SECURITY DEFINER`) e ativa **Row-Level Security (RLS)** nas 10 tabelas.
    - Restringe leitura pública (`anon`) apenas a capítulos publicados, iniciativas aprovadas/públicas e itens do Arquivo Vivo publicados, autorizados e verificados contra conteúdo sensível.
    - Isola `initiative_submissions` e `member_registrations` para que cada membro veja apenas os próprios envios (`auth.uid() = user_id`), enquanto apenas administradores têm acesso global e permissão de aprovação/edição.
    - Cria a função RPC atômica `public.approve_initiative_submission(p_submission_id, p_admin_notes)` que publica a iniciativa aprovada e cria a prancha editorial correspondente no Arquivo Vivo.
    - Cria o bucket público `arquivo-vivo` no Supabase Storage (limite de 10 MB, aceitando apenas `image/jpeg`, `image/png`, `image/webp` e `application/pdf`), com leitura pública e escrita restrita a administradores.
-3. **`202612120003_seed_catalog.sql`**
+3. **`20261212120110_seed_catalog.sql`**
    - Faz o seed idempotente (`ON CONFLICT ... DO UPDATE`) fiel ao conteúdo atual do repositório: **7 capítulos** de `/historia/`, **23 iniciativas**, **27 registros** do Arquivo Vivo e todos os vínculos entre eles.
+
+4. **`20261212120234_harden_function_execute.sql`** — restringe a execução de funções de trigger e da RPC de aprovação, mantendo as permissões necessárias às políticas RLS.
+
+**Projeto existente:** as quatro migrações já estão aplicadas e seus conteúdos e versões foram conferidos; não reaplicar o seed nem executar novamente pelo editor. Para projetos novos, usar a ordem abaixo.
 
 ### Opção A — Via Supabase CLI (`supabase db push`)
 
@@ -90,16 +94,17 @@ As migrações SQL ficam versionadas em `supabase/migrations/` e devem ser aplic
 npx supabase login
 npx supabase link --project-ref <seu-project-ref>
 
-# 2. Enviar as 3 migrações na ordem cronológica
+# 2. Enviar as 4 migrações na ordem cronológica
 npx supabase db push
 ```
 
 ### Opção B — Via SQL Editor no painel do Supabase
 
 1. No painel do Supabase, acesse **SQL Editor → New query**.
-2. Copie e execute o conteúdo integral de `supabase/migrations/202612120001_initial_schema.sql`.
-3. Em seguida, copie e execute `supabase/migrations/202612120002_rls_and_storage.sql`.
-4. Por fim, copie e execute `supabase/migrations/202612120003_seed_catalog.sql`.
+2. Copie e execute o conteúdo integral de `supabase/migrations/20261212120102_initial_schema.sql`.
+3. Em seguida, copie e execute `supabase/migrations/20261212120106_rls_and_storage.sql`.
+4. Copie e execute `supabase/migrations/20261212120110_seed_catalog.sql`.
+5. Por fim, execute `supabase/migrations/20261212120234_harden_function_execute.sql`.
 
 ---
 
