@@ -61,7 +61,7 @@ Para evitar duplicação de textos, datas conflitantes e regras espalhadas pelos
   - `getArchiveEventSequence(itemId)` — resolve navegação anterior/próxima dentro do mesmo `eventGroupId` para o lightbox.
   - `listHistoryChapters()` — ordena os 7 capítulos da exposição histórica.
 - **Seam único de mídia (`src/domain/mediaAdapter.ts`):** `resolveMedia(media: MediaOrigin)` centraliza a resolução de caminhos locais (aplicando `withBasePath`), pranchas editoriais e fontes externas curadas, bloqueando em tempo de execução URLs temporárias do Google Photos (`lh*.googleusercontent.com`, `googleusercontent.com`, `photos.google.com`, `photos.app.goo.gl`).
-- **Fontes versionadas de dados (fallback e seed):** `src/data/initiatives.ts` (23 iniciativas), `src/data/archive.ts` (27 itens do Arquivo Vivo) e `src/data/chapters.ts` (7 capítulos narrativos), espelhados de forma idempotente em `supabase/migrations/202612120003_seed_catalog.sql`.
+- **Fontes versionadas de dados (fallback e seed):** `src/data/initiatives.ts` (23 iniciativas), `src/data/archive.ts` (27 itens do Arquivo Vivo) e `src/data/chapters.ts` (7 capítulos narrativos), espelhados de forma idempotente em `supabase/migrations/20261212120110_seed_catalog.sql`.
 - **Camada ao vivo + fallback estático (`src/lib/catalogLive.ts`, `src/components/CatalogProvider/CatalogProvider.tsx`, `src/lib/supabase/`):**
   - Na hidratação inicial e quando `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` não estão configuradas (ou se a rede/banco estiver indisponível), o portal usa integralmente `getCatalogSnapshot()` sem erros.
   - Com o Supabase configurado e populado, o cliente busca capítulos, iniciativas públicas, acervo publicado e vínculos via `anon key` respeitando RLS, atualizando todas as páginas públicas imediatamente após edições ou aprovações no `/admin/`.
@@ -85,7 +85,7 @@ Para evitar duplicação de textos, datas conflitantes e regras espalhadas pelos
 
 ### Segurança, RLS e curadoria de Storage
 
-- **Separação de papéis e privacidade:** o trigger `on_auth_user_created` cria novos perfis sempre como `member`, enquanto `prevent_non_admin_role_change` impede elevação de privilégio pelo cliente. Políticas RLS em `supabase/migrations/202612120002_rls_and_storage.sql` garantem que `member_registrations` (inscrições e manifestações de interesse) nunca seja exposto publicamente nem a outros membros, e que `service_role` nunca exista no cliente.
+- **Separação de papéis e privacidade:** o trigger `on_auth_user_created` cria novos perfis sempre como `member`, enquanto `prevent_non_admin_role_change` impede elevação de privilégio pelo cliente. Políticas RLS em `supabase/migrations/20261212120106_rls_and_storage.sql` garantem que `member_registrations` (inscrições e manifestações de interesse) nunca seja exposto publicamente nem a outros membros, e que `service_role` nunca exista no cliente.
 - **Sanitização de mídia e bloqueio de sensíveis (`src/lib/mediaSanitizer.ts`):** uploads para o bucket `arquivo-vivo` aceitam apenas JPEG, PNG, WebP e PDF (validados por *magic bytes*), removem automaticamente marcadores EXIF/APP1..APP15 e chunks textuais PNG/WebP antes do envio e exigem autorização de uso, procedência, grau de confirmação e declaração anti-dados sensíveis (validados também pela constraint `archive_publish_guardrail` no Postgres).
 
 ---

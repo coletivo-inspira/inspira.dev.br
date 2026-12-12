@@ -9,7 +9,7 @@ Este guia prático mostra como atualizar iniciativas, capítulos históricos e r
 O catálogo possui uma camada de leitura ao vivo via Supabase (quando configurado) com fallback automático para os arquivos versionados em `src/data/`, tipados por `src/domain/types.ts` e consumidos pelos módulos `src/domain/catalog.ts` e `src/lib/catalogLive.ts`:
 
 - **Via Painel Admin (`/admin/`):** após autenticação como administrador, é possível editar capítulos, criar/editar iniciativas (refletidas imediatamente na leitura ao vivo e em `/projetos/ver/?slug=<slug>`), subir fotos/PDFs curados para o bucket `arquivo-vivo`, gerenciar vínculos `capítulo ↔ acervo ↔ iniciativas` e aprovar envios do Portal de Membros (`/membro/`).
-- **Via arquivos estáticos (fallback e seed em `supabase/migrations/202612120003_seed_catalog.sql`):**
+- **Via arquivos estáticos (fallback e seed em `supabase/migrations/20261212120110_seed_catalog.sql`):**
 
 1. **`src/data/initiatives.ts`** (`readonly InitiativeRecord[]`):
    - Cadastro mestre das iniciativas do ecossistema.
