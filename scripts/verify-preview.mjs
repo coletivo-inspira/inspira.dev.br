@@ -451,6 +451,9 @@ async function launchBrowser() {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "inspira-preview-"));
   const args = [
     "--headless=new",
+    // Apenas no runner Linux descartável do CI, que não oferece sandbox Chromium utilizável.
+    ...(process.platform === "linux" && process.env.GITHUB_ACTIONS === "true" &&
+      process.env.PREVIEW_CI_NO_SANDBOX === "1" ? ["--no-sandbox"] : []),
     "--disable-gpu",
     "--no-first-run",
     "--no-default-browser-check",

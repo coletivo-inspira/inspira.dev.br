@@ -48,6 +48,8 @@ jobs:
 
       - name: Verify static preview (Gate 2)
         if: github.event_name == 'pull_request'
+        env:
+          PREVIEW_CI_NO_SANDBOX: "1"
         run: node scripts/verify-preview.mjs
 
       - name: Upload review preview

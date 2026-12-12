@@ -76,11 +76,11 @@ Todas as decisões abaixo foram confirmadas diretamente pelo usuário nas duas e
 
 | Área / Requisito | Status | O que existe no repositório | O que falta fazer |
 | --- | --- | --- | --- |
-| **R1 · Schema, RLS, Seed e Guia PT** | 🟡 **Parcial** | `supabase/migrations/202612120001_initial_schema.sql`, `202612120002_rls_and_storage.sql`, `202612120003_seed_catalog.sql`, `.env.example`, `.gitignore`, `docs/SUPABASE-SETUP-PT.md`, `src/domain/sqlSeed.test.ts` | 1. Refinar constraint `archive_publish_guardrail` em `202612120001_initial_schema.sql` (`C-08a`: exigir `exif_stripped = true` sempre que não for `document` explícito ou `mediaType` for omitido com `file_mime_type` nulo).<br>2. **Ação manual do usuário:** criar projeto Supabase real, aplicar migrações/seed, configurar Auth/Google e promover 1º admin. |
-| **R2 · Auth e Portal de Membro** | 🟡 **Parcial** | `src/lib/supabase/client.ts`, `auth.ts`, `types.ts`, `/entrar/` (`AuthPanel.tsx` + 6 testes), `/membro/` (`MemberPortalClient.tsx` + 5 testes), `Header.tsx` e `Footer.tsx` com links dinâmicos | Corrigir `C-03`: sanitizar `externalHref` (aceitar apenas `http:`/`https:`) em `createInitiativeSubmission` (`src/lib/supabase/queries.ts`) para bloquear `javascript:`. |
-| **R3 · Leitura ao Vivo, Fallback e Painel Admin** | 🟡 **Parcial** | `src/lib/catalogLive.ts` (+ 5 testes), `CatalogProvider.tsx`, `/projetos/ver/`, páginas públicas com leitura ao vivo + fallback, `/admin/` (`AdminPanelClient.tsx` + 6 abas: `AdminChaptersTab`, `AdminInitiativesTab`, `AdminArchiveTab`, `AdminLinksTab`, `AdminApprovalsTab`, `AdminUsersTab` + 7 testes) | 1. **`C-04`:** `fetchLiveCatalogSnapshot()` (`queries.ts`) e `getInitiativeViewFromSnapshot()` (`catalogLive.ts`) não consultam nem integram a tabela `archive_initiative_links`.<br>2. **`C-03`:** sanitizar `externalHref` em `upsertInitiativeAdmin` e ao renderizar `<a href>` em `ProjectsSection.tsx`, `PillarShowcase.tsx` e `ProjectDetailClient.tsx`.<br>3. **`C-07`:** corrigir comparador de ordenação em `fetchLiveCatalogSnapshot()` para manter transitividade quando `featured_on_home` varia.<br>4. **`C-06`:** proteger `resolveMedia()` / snapshot contra linhas de `archive_items` com `media: null` ou URL bloqueada (evitar crash síncrono no render React). |
-| **R4 · Upload e Curadoria no Storage** | 🟡 **Parcial** | `src/lib/mediaSanitizer.ts` (+ 9 testes), `AdminArchiveTab.tsx`, bucket `arquivo-vivo` (10 MB, JPEG/PNG/WebP/PDF) | 1. **`C-01` (ALTA):** corrigir overflow de inteiro assinado em `inspectWebpMetadataChunks` e `stripWebpMetadata` (`>>> 0` no cálculo de `chunkSize`) para eliminar risco de loop infinito (DoS) com chunk WebP malformado.<br>2. **`C-02`:** ampliar `SENSITIVE_KEYWORDS` para barrar `recibo_pix.jpg`, `comprovante`, `ficha_inscricao_preenchida.pdf` etc.<br>3. **`C-05`:** validar divergência extensão × magic bytes mesmo quando `file.type === ""`, e tratar `segmentLength < 2` em JPEG malformado.<br>4. **`C-08b`:** tornar comparação de chunks em `stripPngMetadata` case-insensitive. |
-| **R5 · Integridade, Testes, Preview e Docs** | 🟡 **Parcial** | `scripts/verify-preview.mjs` atualizado e passando antes das correções acima; `docs/` completos | Adicionar testes de regressão para `C-01`..`C-08` e reexecutar todos os gates (`typecheck`, `vitest`, `build`, `verify-preview.mjs` + revisão de diff). |
+| **R1 · Schema, RLS, Seed e Guia PT** | 🟡 **Parcial** | `supabase/migrations/202612120001_initial_schema.sql`, `202612120002_rls_and_storage.sql`, `202612120003_seed_catalog.sql`, `.env.example`, `.gitignore`, `docs/SUPABASE-SETUP-PT.md`, `src/domain/sqlSeed.test.ts` | Constraint C-08a corrigida e testada; falta criar projeto Supabase real, aplicar migrações/seed e validar RLS. |
+| **R2 · Auth e Portal de Membro** | 🟡 **Parcial** | `src/lib/supabase/client.ts`, `auth.ts`, `types.ts`, `/entrar/` (`AuthPanel.tsx` + 6 testes), `/membro/` (`MemberPortalClient.tsx` + 5 testes), `Header.tsx` e `Footer.tsx` com links dinâmicos | C-03 corrigido e testado; falta validar Auth e portal com Supabase real. |
+| **R3 · Leitura ao Vivo, Fallback e Painel Admin** | 🟡 **Parcial** | `src/lib/catalogLive.ts` (+ 5 testes), `CatalogProvider.tsx`, `/projetos/ver/`, páginas públicas com leitura ao vivo + fallback, `/admin/` (`AdminPanelClient.tsx` + 6 abas: `AdminChaptersTab`, `AdminInitiativesTab`, `AdminArchiveTab`, `AdminLinksTab`, `AdminApprovalsTab`, `AdminUsersTab` + 7 testes) | C-03/C-04/C-06/C-07 corrigidos e testados; falta validação ao vivo com Supabase real. |
+| **R4 · Upload e Curadoria no Storage** | 🟡 **Parcial** | `src/lib/mediaSanitizer.ts` (+ 9 testes), `AdminArchiveTab.tsx`, bucket `arquivo-vivo` (10 MB, JPEG/PNG/WebP/PDF) | C-01/C-02/C-05/C-08b corrigidos e testados; falta validar upload/Storage real. |
+| **R5 · Integridade, Testes, Preview e Docs** | 🟡 **Parcial** | `scripts/verify-preview.mjs` atualizado e passando antes das correções acima; `docs/` completos | Regressões adicionadas; typecheck, testes e build aprovados. Revalidação do navegador e análise de dependências pendentes. |
 | **Ambiente real (Postgres/Auth/Storage ao vivo)** | ⬜ **Não iniciado** | Guia pronto em `docs/SUPABASE-SETUP-PT.md` | Depende da criação do projeto Supabase pelo usuário e configuração de `.env.local` / GitHub Actions. |
 
 > **Nota de conferência:** a auditoria do Gate 2 (`C-01`–`C-08b`) foi reportada pela equipe pausada com base nos arquivos atuais; o próximo agente deve inspecionar diretamente as linhas citadas em `src/lib/mediaSanitizer.ts`, `src/lib/supabase/queries.ts`, `src/lib/catalogLive.ts`, `supabase/migrations/202612120001_initial_schema.sql` e nos componentes de exibição antes de editar.
@@ -89,16 +89,16 @@ Todas as decisões abaixo foram confirmadas diretamente pelo usuário nas duas e
 
 ## 5. Checklist Ordenada de Tarefas Restantes
 
-> Gate 2: itens 1–5 implementados com testes de regressão adicionados; item 6 ainda não comprovado. A edição foi realizada pelo GitHub, sem acesso ao diretório Windows. Os resultados da seção 2 são da execução anterior, não desta revisão. A prévia estática e os quatro comandos devem passar no CI antes da aprovação. Nenhuma publicação em produção foi autorizada.
+> Gate 2: itens 1–5 implementados e aprovados em testes automatizados (125/125, 18 arquivos). No [CI 48970069385](https://github.com/coletivo-inspira/inspira.dev.br/actions/runs/48970069385), commit `0e2b27b`, typecheck, testes e build com `UV_THREADPOOL_SIZE=1` passaram; a prévia aprovou CNAME, privacidade/EXIF/segredos, 36 rotas HTTP e 34 links, mas o Chromium não iniciou por ausência de sandbox no runner Ubuntu. Foi adicionada opção explícita de execução sem sandbox exclusivamente no runner Linux descartável do GitHub Actions; a revalidação integral ainda é necessária. O lockfile foi sincronizado com o npm e o teste de edição do capítulo aguarda a hidratação do formulário. O npm reportou 10 vulnerabilidades (3 moderadas, 6 altas, 1 crítica); investigar antes de produção. A edição foi realizada pelo GitHub, sem acesso ao diretório Windows. Nenhuma publicação em produção foi autorizada.
 
 Executar nesta ordem na branch `feat/memoria-viva-supabase`:
 
-1. **[Implementado · validação pendente] [C-01 · Alta] Corrigir leitura de `chunkSize` WebP em `src/lib/mediaSanitizer.ts`**
+1. **[Concluído · regressão aprovada] [C-01 · Alta] Corrigir leitura de `chunkSize` WebP em `src/lib/mediaSanitizer.ts`**
    - Arquivos: `src/lib/mediaSanitizer.ts`, `src/lib/mediaSanitizer.test.ts`
    - O que fazer: aplicar `>>> 0` no `chunkSize` em `inspectWebpMetadataChunks` e `stripWebpMetadata` e garantir que `deltaOffset` avance sempre no mínimo `8` bytes (ou aborte como inválido se overflow). Adicionar teste com `chunkSize = 0xFFFFFFF8`.
    - Pronto quando: teste de regressão passa sem travar.
 
-2. **[Implementado · validação pendente] [C-02, C-05, C-08b · Média/Baixa] Reforçar sanitizador de mídia em `src/lib/mediaSanitizer.ts`**
+2. **[Concluído · regressão aprovada] [C-02, C-05, C-08b · Média/Baixa] Reforçar sanitizador de mídia em `src/lib/mediaSanitizer.ts`**
    - Arquivos: `src/lib/mediaSanitizer.ts`, `src/lib/mediaSanitizer.test.ts`
    - O que fazer:
      - `C-02`: incluir termos financeiros/formulários sensíveis (`recibo`, `pix`, `comprovante`, regex flexível para `ficha[\s_-]*inscricao[\s_-]*preenchida` etc.) em `SENSITIVE_KEYWORDS`.
@@ -106,17 +106,17 @@ Executar nesta ordem na branch `feat/memoria-viva-supabase`:
      - `C-08b`: normalizar nome de chunk em `stripPngMetadata` (ex.: `.toLowerCase()`).
    - Pronto quando: novos testes cobrindo `recibo_pix.jpg`, `ficha_inscricao_preenchida.pdf`, JPEG renomeado como `.pdf` com `type: ""`, JPEG `segmentLength < 2` e chunk PNG minúsculo passam em `npm test`.
 
-3. **[Implementado · validação pendente] [C-08a · Baixa] Refinar constraint `archive_publish_guardrail` na migration**
+3. **[Concluído · regressão aprovada] [C-08a · Baixa] Refinar constraint `archive_publish_guardrail` na migration**
    - Arquivo: `supabase/migrations/202612120001_initial_schema.sql`
    - O que fazer: garantir que quando `media->>'type' = 'local'` e `media->>'mediaType'` for omitido (ou diferente de `'document'`) com `file_mime_type IS NULL`, `exif_stripped = true` continue exigido. Validar também `src/domain/sqlSeed.test.ts`.
    - Pronto quando: `src/domain/sqlSeed.test.ts` passa e a constraint não deixa brecha para imagem local sem `exif_stripped = true`.
 
-4. **[Implementado · validação pendente] [C-03 · Média] Bloquear `javascript:` e protocolos inseguros em `externalHref`**
+4. **[Concluído · regressão aprovada] [C-03 · Média] Bloquear `javascript:` e protocolos inseguros em `externalHref`**
    - Arquivos: `src/lib/supabase/queries.ts`, `src/domain/mediaAdapter.ts` (ou helper compartilhado `sanitizePublicHref`), `src/components/Projects/ProjectsSection.tsx`, `src/components/PillarShowcase/PillarShowcase.tsx`, `src/components/ProjectDetail/ProjectDetailClient.tsx`, testes.
    - O que fazer: validar/rejeitar na escrita (`createInitiativeSubmission`, `upsertInitiativeAdmin`) qualquer `externalHref` fora de `http:`/`https:` (ou caminho relativo seguro `/`), e sanitizar na renderização antes de passar para `<a href>`.
    - Pronto quando: testes validam rejeição na escrita e neutralização na UI.
 
-5. **[Implementado · validação pendente] [C-04, C-06, C-07 · Média/Baixa] Corrigir `archive_initiative_links`, ordenação e resiliência de mídia no catálogo ao vivo**
+5. **[Concluído · regressão aprovada] [C-04, C-06, C-07 · Média/Baixa] Corrigir `archive_initiative_links`, ordenação e resiliência de mídia no catálogo ao vivo**
    - Arquivos: `src/lib/supabase/queries.ts`, `src/lib/catalogLive.ts`, `src/domain/types.ts`, `src/lib/catalogLive.test.tsx`
    - O que fazer:
      - `C-04`: consultar `archive_initiative_links` em `fetchLiveCatalogSnapshot()`, armazenar no snapshot e integrar esses vínculos na montagem de `gallery` em `getInitiativeViewFromSnapshot()`.
