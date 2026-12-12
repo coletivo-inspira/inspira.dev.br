@@ -193,4 +193,5 @@ export interface CatalogSnapshot {
   initiatives: readonly InitiativeRecord[];
   archive: readonly ArchiveItem[];
   chapters: readonly HistoryChapter[];
+  archiveInitiativeLinks?: readonly { archiveId: string; initiativeSlug: string }[];
 }

@@ -5,7 +5,7 @@ import { useLiveCatalog } from "@/components/CatalogProvider/CatalogProvider";
 import { EditorialPlate } from "@/components/EditorialPlate/EditorialPlate";
 import { EpistemicBadge } from "@/components/EpistemicBadge/EpistemicBadge";
 import { SiteShell } from "@/components/SiteShell/SiteShell";
-import { resolveMedia } from "@/domain/mediaAdapter";
+import { resolveMedia, sanitizePublicHref } from "@/domain/mediaAdapter";
 import { withBasePath } from "@/lib/basePath";
 import {
   getInitiativeHref,
@@ -191,6 +191,7 @@ export function PillarShowcase({
                   if (!view) return null;
                   const { initiative, cover } = view;
                   const coverMedia = cover ? resolveMedia(cover.media) : null;
+                  const externalHref = sanitizePublicHref(initiative.externalHref);
                   const noteToShow = customNote ?? initiative.epistemicNote;
                   const initiativeHref = withBasePath(
                     getInitiativeHref(initiative.slug),
@@ -241,10 +242,10 @@ export function PillarShowcase({
                         <a className={styles.cardLink} href={initiativeHref}>
                           Ler ficha completa →
                         </a>
-                        {initiative.externalHref ? (
+                        {externalHref ? (
                           <a
                             className={styles.externalLink}
-                            href={initiative.externalHref}
+                            href={withBasePath(externalHref)}
                             target="_blank"
                             rel="noopener noreferrer"
                           >

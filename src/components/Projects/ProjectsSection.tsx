@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useLiveCatalog } from "@/components/CatalogProvider/CatalogProvider";
 import { projectFilterLinks } from "@/data/navigation";
 import { withBasePath } from "@/lib/basePath";
+import { sanitizePublicHref } from "@/domain/mediaAdapter";
 import { deriveProjectsShowcase } from "@/lib/catalogLive";
 import type { Project, ProjectFilter } from "@/types/project";
 import styles from "./ProjectsSection.module.css";
@@ -87,6 +88,7 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ project, index }: ProjectCardProps) {
+  const href = sanitizePublicHref(project.href);
   const content = (
     <>
       <div className={styles.cardTopline}>
@@ -101,18 +103,18 @@ function ProjectCard({ project, index }: ProjectCardProps) {
       <div className={styles.cardFooter}>
         <span>{project.pillar}</span>
         <span>{project.location}</span>
-        {project.href ? <b aria-hidden="true">-&gt;</b> : null}
+        {href ? <b aria-hidden="true">-&gt;</b> : null}
       </div>
     </>
   );
 
-  if (project.href) {
+  if (href) {
     return (
       <a
         className={styles.card}
         data-featured={project.featured}
         style={{ ["--index" as string]: index }}
-        href={withBasePath(project.href)}
+        href={withBasePath(href)}
       >
         {content}
       </a>

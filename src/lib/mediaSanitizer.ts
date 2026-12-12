@@ -52,7 +52,7 @@ const SENSITIVE_KEYWORDS: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
     reason: "indício de lista de convidados",
   },
   {
-    pattern: /\b(financeir[oa]s?|financial|balancete|extrato\s+bancario|folha\s+de\s+pagamento|faturamento|nota\s+fiscal)\b/i,
+    pattern: /\b(financeir[oa]s?|financial|balancete|extrato\s+bancario|folha\s+de\s+pagamento|faturamento|nota\s+fiscal|recibos?|pix|comprovantes?)\b/i,
     reason: "indício de dados financeiros",
   },
   {
@@ -60,13 +60,20 @@ const SENSITIVE_KEYWORDS: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
     reason: "indício de dados clínicos",
   },
   {
-    pattern: /\b(formulario\s+preenchido|filled\s*form|respostas\s+do\s+formulario|ficha\s+de\s+inscricao|cadastro\s+preenchido)\b/i,
+    pattern: /\b(formulario\s+preenchido|filled\s*form|respostas\s+do\s+formulario|ficha\s+de\s+inscricao|ficha\s*inscricao\s*preenchida|cadastro\s+preenchido)\b/i,
     reason: "indício de formulário preenchido",
   },
 ];
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
-const PNG_METADATA_CHUNKS = new Set(["eXIf", "tEXt", "iTXt", "zTXt", "tIME"]);
+const PNG_METADATA_CHUNKS = new Set(["exif", "text", "itxt", "ztxt", "time"]);
+const MIME_BY_EXTENSION: Readonly<Record<string, ArchiveAllowedMime>> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".pdf": "application/pdf",
+};
 const VALID_CONFIRMATION_DEGREES = new Set<ConfirmationDegree>([
   "confirmado",
   "parcial",
@@ -229,6 +236,10 @@ export async function validateArchiveUploadCandidate(
     );
   }
 
+  if (detectedMime && MIME_BY_EXTENSION[ext] !== detectedMime) {
+    errors.push(`A extensão do arquivo ("${ext}") não corresponde ao conteúdo (${detectedMime}).`);
+  }
+
   const textChecks: Array<{ label: string; value?: string }> = [
     { label: "nome do arquivo", value: fileName },
     { label: "título", value: input.title },
@@ -307,7 +318,9 @@ export function hasJpegExifApp1Marker(bytes: Uint8Array): boolean {
     }
     if (offset + 4 > bytes.length) break;
     const segmentLength = (bytes[offset + 2] << 8) | bytes[offset + 3];
-    if (segmentLength < 2) break;
+    if (segmentLength < 2 || offset + 2 + segmentLength > bytes.length) {
+      throw new Error("Segmento JPEG inválido ou truncado.");
+    }
     if (marker === 0xe1) {
       return true;
     }
@@ -339,7 +352,7 @@ export function inspectPngMetadataChunks(bytes: Uint8Array): string[] {
       bytes[offset + 6],
       bytes[offset + 7],
     );
-    if (PNG_METADATA_CHUNKS.has(type)) {
+    if (PNG_METADATA_CHUNKS.has(type.toLowerCase())) {
       flagged.push(type);
     }
     offset += 12 + length;
@@ -372,16 +385,20 @@ export function inspectWebpMetadataChunks(bytes: Uint8Array): string[] {
       bytes[offset + 2],
       bytes[offset + 3],
     );
-    const chunkSize =
+    const chunkSize = (
       bytes[offset + 4] |
       (bytes[offset + 5] << 8) |
       (bytes[offset + 6] << 16) |
-      ((bytes[offset + 7] << 24) >>> 0);
+      (bytes[offset + 7] << 24)
+    ) >>> 0;
     if (chunkId === "EXIF" || chunkId === "XMP ") {
       flagged.push(chunkId);
     }
-    const paddedSize = chunkSize + (chunkSize % 2);
-    offset += 8 + paddedSize;
+    const totalChunkBytes = 8 + chunkSize + (chunkSize % 2);
+    if (totalChunkBytes < 8 || totalChunkBytes > bytes.length - offset) {
+      throw new Error("Chunk WebP inválido ou truncado.");
+    }
+    offset += totalChunkBytes;
   }
 
   return flagged;
@@ -397,8 +414,7 @@ export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
 
   while (offset < bytes.length) {
     if (bytes[offset] !== 0xff) {
-      output.push(bytes.slice(offset));
-      break;
+      throw new Error("Marcador JPEG inválido antes dos dados de imagem.");
     }
 
     while (offset + 1 < bytes.length && bytes[offset + 1] === 0xff) {
@@ -424,15 +440,13 @@ export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
     }
 
     if (offset + 4 > bytes.length) {
-      output.push(bytes.slice(offset));
-      break;
+      throw new Error("Segmento JPEG truncado.");
     }
 
     const segmentLength = (bytes[offset + 2] << 8) | bytes[offset + 3];
     const totalSegmentBytes = 2 + segmentLength;
     if (segmentLength < 2 || offset + totalSegmentBytes > bytes.length) {
-      output.push(bytes.slice(offset));
-      break;
+      throw new Error("Segmento JPEG inválido ou truncado.");
     }
 
     // Strip APP1..APP15 (0xE1..0xEF) and COM (0xFE); keep APP0 (0xE0 / JFIF) and image tables
@@ -477,7 +491,7 @@ export function stripPngMetadata(bytes: Uint8Array): Uint8Array {
       break;
     }
 
-    if (!PNG_METADATA_CHUNKS.has(type)) {
+    if (!PNG_METADATA_CHUNKS.has(type.toLowerCase())) {
       output.push(bytes.slice(offset, offset + totalChunkSize));
     }
 
@@ -515,15 +529,16 @@ export function stripWebpMetadata(bytes: Uint8Array): Uint8Array {
       bytes[offset + 2],
       bytes[offset + 3],
     );
-    const chunkSize =
+    const chunkSize = (
       bytes[offset + 4] |
       (bytes[offset + 5] << 8) |
       (bytes[offset + 6] << 16) |
-      ((bytes[offset + 7] << 24) >>> 0);
+      (bytes[offset + 7] << 24)
+    ) >>> 0;
     const paddedSize = chunkSize + (chunkSize % 2);
     const totalChunkBytes = 8 + paddedSize;
-    if (offset + totalChunkBytes > bytes.length) {
-      break;
+    if (totalChunkBytes < 8 || totalChunkBytes > bytes.length - offset) {
+      throw new Error("Chunk WebP inválido ou truncado.");
     }
 
     if (chunkId !== "EXIF" && chunkId !== "XMP ") {

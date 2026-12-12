@@ -2,7 +2,7 @@
 
 **Branch de trabalho:** `feat/memoria-viva-supabase` (baseada em `main`, sem publicar em produção)  
 **Data de referência:** 2026-12-12  
-**Status geral:** Fase 1 concluída e verificada · Fase 2 (Supabase, Auth, Portal de Membros e Painel Admin) implementada em sua base principal, **pausada antes do ciclo final de correção dos 8 achados da auditoria (Gate 2) e do provisionamento do projeto Supabase real**.
+**Status geral:** Fase 1 concluída e verificada · Fase 2: correções do Gate 2 implementadas na branch, **aguardando revalidação automatizada e provisionamento do Supabase real**.
 
 ---
 
@@ -89,14 +89,16 @@ Todas as decisões abaixo foram confirmadas diretamente pelo usuário nas duas e
 
 ## 5. Checklist Ordenada de Tarefas Restantes
 
+> Gate 2: itens 1–5 implementados com testes de regressão adicionados; item 6 ainda não comprovado. A edição foi realizada pelo GitHub, sem acesso ao diretório Windows. Os resultados da seção 2 são da execução anterior, não desta revisão. A prévia estática e os quatro comandos devem passar no CI antes da aprovação. Nenhuma publicação em produção foi autorizada.
+
 Executar nesta ordem na branch `feat/memoria-viva-supabase`:
 
-1. **[C-01 · Alta] Corrigir leitura de `chunkSize` WebP em `src/lib/mediaSanitizer.ts`**
+1. **[Implementado · validação pendente] [C-01 · Alta] Corrigir leitura de `chunkSize` WebP em `src/lib/mediaSanitizer.ts`**
    - Arquivos: `src/lib/mediaSanitizer.ts`, `src/lib/mediaSanitizer.test.ts`
    - O que fazer: aplicar `>>> 0` no `chunkSize` em `inspectWebpMetadataChunks` e `stripWebpMetadata` e garantir que `deltaOffset` avance sempre no mínimo `8` bytes (ou aborte como inválido se overflow). Adicionar teste com `chunkSize = 0xFFFFFFF8`.
    - Pronto quando: teste de regressão passa sem travar.
 
-2. **[C-02, C-05, C-08b · Média/Baixa] Reforçar sanitizador de mídia em `src/lib/mediaSanitizer.ts`**
+2. **[Implementado · validação pendente] [C-02, C-05, C-08b · Média/Baixa] Reforçar sanitizador de mídia em `src/lib/mediaSanitizer.ts`**
    - Arquivos: `src/lib/mediaSanitizer.ts`, `src/lib/mediaSanitizer.test.ts`
    - O que fazer:
      - `C-02`: incluir termos financeiros/formulários sensíveis (`recibo`, `pix`, `comprovante`, regex flexível para `ficha[\s_-]*inscricao[\s_-]*preenchida` etc.) em `SENSITIVE_KEYWORDS`.
@@ -104,17 +106,17 @@ Executar nesta ordem na branch `feat/memoria-viva-supabase`:
      - `C-08b`: normalizar nome de chunk em `stripPngMetadata` (ex.: `.toLowerCase()`).
    - Pronto quando: novos testes cobrindo `recibo_pix.jpg`, `ficha_inscricao_preenchida.pdf`, JPEG renomeado como `.pdf` com `type: ""`, JPEG `segmentLength < 2` e chunk PNG minúsculo passam em `npm test`.
 
-3. **[C-08a · Baixa] Refinar constraint `archive_publish_guardrail` na migration**
+3. **[Implementado · validação pendente] [C-08a · Baixa] Refinar constraint `archive_publish_guardrail` na migration**
    - Arquivo: `supabase/migrations/202612120001_initial_schema.sql`
    - O que fazer: garantir que quando `media->>'type' = 'local'` e `media->>'mediaType'` for omitido (ou diferente de `'document'`) com `file_mime_type IS NULL`, `exif_stripped = true` continue exigido. Validar também `src/domain/sqlSeed.test.ts`.
    - Pronto quando: `src/domain/sqlSeed.test.ts` passa e a constraint não deixa brecha para imagem local sem `exif_stripped = true`.
 
-4. **[C-03 · Média] Bloquear `javascript:` e protocolos inseguros em `externalHref`**
+4. **[Implementado · validação pendente] [C-03 · Média] Bloquear `javascript:` e protocolos inseguros em `externalHref`**
    - Arquivos: `src/lib/supabase/queries.ts`, `src/domain/mediaAdapter.ts` (ou helper compartilhado `sanitizePublicHref`), `src/components/Projects/ProjectsSection.tsx`, `src/components/PillarShowcase/PillarShowcase.tsx`, `src/components/ProjectDetail/ProjectDetailClient.tsx`, testes.
    - O que fazer: validar/rejeitar na escrita (`createInitiativeSubmission`, `upsertInitiativeAdmin`) qualquer `externalHref` fora de `http:`/`https:` (ou caminho relativo seguro `/`), e sanitizar na renderização antes de passar para `<a href>`.
    - Pronto quando: testes validam rejeição na escrita e neutralização na UI.
 
-5. **[C-04, C-06, C-07 · Média/Baixa] Corrigir `archive_initiative_links`, ordenação e resiliência de mídia no catálogo ao vivo**
+5. **[Implementado · validação pendente] [C-04, C-06, C-07 · Média/Baixa] Corrigir `archive_initiative_links`, ordenação e resiliência de mídia no catálogo ao vivo**
    - Arquivos: `src/lib/supabase/queries.ts`, `src/lib/catalogLive.ts`, `src/domain/types.ts`, `src/lib/catalogLive.test.tsx`
    - O que fazer:
      - `C-04`: consultar `archive_initiative_links` em `fetchLiveCatalogSnapshot()`, armazenar no snapshot e integrar esses vínculos na montagem de `gallery` em `getInitiativeViewFromSnapshot()`.

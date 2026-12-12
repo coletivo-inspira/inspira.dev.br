@@ -42,7 +42,22 @@ jobs:
         run: npm test
 
       - name: Build site
+        env:
+          UV_THREADPOOL_SIZE: "1"
         run: npm run build
+
+      - name: Verify static preview (Gate 2)
+        if: github.event_name == 'pull_request'
+        run: node scripts/verify-preview.mjs
+
+      - name: Upload review preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspira-preview
+          path: out/
+          include-hidden-files: true
+          retention-days: 7
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

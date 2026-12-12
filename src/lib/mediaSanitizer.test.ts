@@ -373,3 +373,59 @@ describe("mediaAdapter: cdn-permanente validation", () => {
     ).toThrow(/inseguro/i);
   });
 });
+
+describe("Gate 2: regressões do sanitizador", () => {
+  it("C-01 rejeita tamanho de chunk WebP fora dos limites sem entrar em loop", () => {
+    const bytes = buildSyntheticWebpWithExif();
+    new DataView(bytes.buffer).setUint32(16, 0xfffffff8, true);
+    expect(() => inspectWebpMetadataChunks(bytes)).toThrow(/chunk WebP/i);
+    expect(() => stripWebpMetadata(bytes)).toThrow(/chunk WebP/i);
+  });
+
+  it("C-05 rejeita JPEG com segmento malformado antes de APP1", () => {
+    const valid = buildSyntheticJpegWithExif();
+    for (const length of [0, 1]) {
+      const bytes = valid.slice();
+      bytes[4] = 0;
+      bytes[5] = length;
+      expect(() => hasJpegExifApp1Marker(bytes)).toThrow(/segmento JPEG/i);
+      expect(() => stripJpegMetadata(bytes)).toThrow(/segmento JPEG/i);
+    }
+  });
+
+  it("C-08b remove chunks PNG com capitalização não canônica", () => {
+    const bytes = buildSyntheticPngWithMetadata();
+    const original = new TextDecoder().decode(bytes);
+    for (const type of ["eXIf", "tEXt", "iTXt", "zTXt", "tIME"]) {
+      // Os nomes aparecem após a assinatura e os dados do IHDR; localize pelos bytes.
+      const needle = new TextEncoder().encode(type);
+      for (let i = 8; i <= bytes.length - 4; i++) {
+        if (needle.every((byte, j) => bytes[i + j] === byte)) {
+          bytes.set(new TextEncoder().encode(type.toLowerCase()), i);
+          break;
+        }
+      }
+      expect(original).toContain(type);
+    }
+    expect(inspectPngMetadataChunks(bytes)).toEqual(["exif", "text", "itxt", "ztxt", "time"]);
+    expect(inspectPngMetadataChunks(stripPngMetadata(bytes))).toEqual([]);
+  });
+
+  it.each([
+    ["recibo_pix.jpg", "image/jpeg", "dados financeiros"],
+    ["comprovante.jpg", "image/jpeg", "dados financeiros"],
+    ["ficha_inscricao_preenchida.pdf", "application/pdf", "formulário preenchido"],
+    ["foto-renomeada.pdf", "", "extensão"],
+  ])("C-02/C-05 bloqueia %s", async (name, mime, reason) => {
+    const bytes = mime === "application/pdf"
+      ? new TextEncoder().encode("%PDF-1.7")
+      : buildSyntheticJpegWithExif();
+    const result = await validateArchiveUploadCandidate({
+      file: makeFakeFile(name, mime, bytes), bytes,
+      usageAuthorized: true, authorizationNote: "Autorizado", provenance: "Acervo",
+      confirmationDegree: "confirmado", sensitiveContentChecked: true,
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.join(" ")).toContain(reason);
+  });
+});

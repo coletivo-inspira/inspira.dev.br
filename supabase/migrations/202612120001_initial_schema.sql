@@ -214,7 +214,14 @@ CREATE TABLE IF NOT EXISTS public.archive_items (
       AND length(trim(coalesce(authorization_note, ''))) >= 3
       AND length(trim(coalesce(provenance, ''))) >= 3
       AND (
-        (coalesce(file_mime_type, '') NOT LIKE 'image/%' AND coalesce(media->>'mediaType', '') <> 'image')
+        (
+          coalesce(file_mime_type, '') NOT LIKE 'image/%'
+          AND coalesce(media->>'mediaType', '') <> 'image'
+          AND (
+            coalesce(media->>'type', '') <> 'local'
+            OR coalesce(media->>'mediaType', '') = 'document'
+          )
+        )
         OR exif_stripped = true
       )
     )

@@ -1,3 +1,6 @@
+import { ProjectsSection } from "@/components/Projects/ProjectsSection";
+import { sanitizePublicHref } from "@/domain/mediaAdapter";
+import type { CreateInitiativeSubmissionInput, UpsertInitiativeInput } from "@/lib/supabase/types";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -9,6 +12,8 @@ import {
   deriveImpactMetrics,
   deriveProjectsShowcase,
   getInitiativeHref,
+  getInitiativeViewFromSnapshot,
+  listArchiveRecordsFromSnapshot,
   getStaticCatalogSnapshot,
   isStaticInitiativeSlug,
 } from "@/lib/catalogLive";
@@ -17,7 +22,7 @@ import {
   __setSupabaseClientForTest,
   type InspiraSupabaseClient,
 } from "@/lib/supabase/client";
-import { notifyCatalogUpdated } from "@/lib/supabase/queries";
+import { createInitiativeSubmission, fetchLiveCatalogSnapshot, notifyCatalogUpdated, upsertInitiativeAdmin } from "@/lib/supabase/queries";
 
 function CatalogProbe() {
   const { snapshot, source, isLoading, refreshCatalog } = useLiveCatalog();
@@ -205,5 +210,86 @@ describe("catalogLive helpers & CatalogProvider fallback", () => {
     await waitFor(() => {
       expect(screen.getByTestId("count").textContent).toBe("2");
     });
+  });
+});
+
+describe("Gate 2: catálogo público", () => {
+  afterEach(() => { __resetSupabaseClientForTest(); });
+
+  function fixture() {
+    const chapter = { number: 1, title: "História", narrative: [], code: "01", anchor_id: "capitulo-01" };
+    const initiative = {
+      slug: "a", title: "Iniciativa A", eyebrow: "Projeto", summary: "Resumo", kind: "projeto",
+      pillar: "Cultura", showcase: "Festas", territory: "Bonito-MS", status: "Ativo",
+      epistemic: "memoria-relatada", year_label: "2026", sections: {}, cover_media_id: "good",
+      featured_on_home: true, home_order: 1, display_order: 30, external_href: "javascript:alert(1)",
+    };
+    const archive = {
+      id: "good", title: "Registro", project_slug: "b", event_group_id: "group",
+      event_group_label: "Grupo", year: 2026, year_display: "2026", territory: "Bonito-MS",
+      category: "Documento e memória", caption: "Registro", epistemic: "memoria-relatada",
+      historical_record: false, chapter_number: null, aspect_hint: "landscape",
+      media: { type: "local", src: "/image/image1.png", width: 100, height: 100 },
+    };
+    return { chapter, initiative, archive };
+  }
+
+  it.each(["javascript:alert(1)", "java\tscript:alert(1)", "data:text/html,x", "//example.com", "/\\example.com", "ftp://example.com", "https://"])("C-03 rejeita link inseguro %s na escrita", async (href) => {
+    expect(sanitizePublicHref(href)).toBeUndefined();
+    const client = makeSupabaseCatalogMock({});
+    __setSupabaseClientForTest(client);
+    const member = await createInitiativeSubmission({ externalHref: href } as CreateInitiativeSubmissionInput);
+    const admin = await upsertInitiativeAdmin({ external_href: href } as UpsertInitiativeInput);
+    expect(member.error).toMatch(/link HTTP/);
+    expect(admin.error).toMatch(/link HTTP/);
+    expect(client.from).not.toHaveBeenCalled();
+  });
+
+  it("C-03 preserva HTTP(S) e caminho interno", () => {
+    expect(sanitizePublicHref("https://inspira.dev.br/")).toBe("https://inspira.dev.br/");
+    expect(sanitizePublicHref("http://localhost:3000/")).toBe("http://localhost:3000/");
+    expect(sanitizePublicHref("/projetos/")).toBe("/projetos/");
+  });
+
+  it("C-04/C-06/C-07 integra vínculos, filtra mídia inválida e ordena destaques consistentemente", async () => {
+    const { chapter, initiative, archive } = fixture();
+    const a = initiative;
+    const b = { ...a, slug: "b", title: "Iniciativa B", featured_on_home: false, display_order: 20, home_order: null };
+    const c = { ...a, slug: "c", title: "Iniciativa C", home_order: 2, display_order: 10 };
+    for (const order of [[a,b,c],[b,c,a],[c,a,b],[c,b,a],[a,c,b],[b,a,c]]) {
+      __setSupabaseClientForTest(makeSupabaseCatalogMock({
+        history_chapters: [chapter], initiatives: order,
+        archive_items: [
+          archive,
+          { ...archive, id: "null", media: null },
+          { ...archive, id: "blocked", media: { ...archive.media, src: "javascript:alert(1)" } },
+          { ...archive, id: "broken", media: { type: "editorial-representation" } },
+        ],
+        archive_initiative_links: [
+          { archive_id: "good", initiative_slug: "a" },
+          { archive_id: "good", initiative_slug: "b" },
+          { archive_id: "null", initiative_slug: "a" },
+        ],
+      }));
+      const snapshot = await fetchLiveCatalogSnapshot();
+      expect(snapshot).not.toBeNull();
+      if (!snapshot) throw new Error("Snapshot ausente");
+      expect(snapshot.initiatives.map((item) => item.slug)).toEqual(["a","c","b"]);
+      expect(snapshot.archive.map((item) => item.id)).toEqual(["good"]);
+      expect(snapshot.initiatives[0].externalHref).toBeUndefined();
+      expect(getInitiativeViewFromSnapshot(snapshot, "a")?.gallery.map((item) => item.id)).toEqual(["good"]);
+      expect(getInitiativeViewFromSnapshot(snapshot, "b")?.gallery.map((item) => item.id)).toEqual(["good"]);
+      expect(listArchiveRecordsFromSnapshot(snapshot, { projectSlug: "a" }).items.map((item) => item.id)).toEqual(["good"]);
+    }
+  });
+
+  it("C-03 renderiza a ficha interna em vez do link inseguro da vitrine", async () => {
+    const { chapter, initiative } = fixture();
+    __setSupabaseClientForTest(makeSupabaseCatalogMock({
+      history_chapters: [chapter], initiatives: [initiative],
+    }));
+    render(<CatalogProvider><ProjectsSection selectedFilter="Todos" onFilterChange={() => {}} /></CatalogProvider>);
+    const link = await screen.findByRole("link", { name: /Iniciativa A/ });
+    expect(link.getAttribute("href")).toBe("/projetos/ver/?slug=a");
   });
 });

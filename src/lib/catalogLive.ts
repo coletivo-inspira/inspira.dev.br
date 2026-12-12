@@ -2,6 +2,7 @@ import type { CulturalEvent } from "@/data/events";
 import type { ImpactMetric } from "@/data/impact";
 import { initiatives as staticInitiatives } from "@/data/initiatives";
 import { getCatalogSnapshot } from "@/domain/catalog";
+import { sanitizePublicHref } from "@/domain/mediaAdapter";
 import type {
   ArchiveCategory,
   ArchiveEventSequence,
@@ -137,8 +138,13 @@ export function getInitiativeViewFromSnapshot(
     snapshot.initiatives.map((entry) => [entry.slug, entry] as const),
   );
 
+  const linkedIds = new Set(
+    (snapshot.archiveInitiativeLinks ?? [])
+      .filter((link) => link.initiativeSlug === initiative.slug)
+      .map((link) => link.archiveId),
+  );
   const projectArchive = snapshot.archive.filter(
-    (item) => item.projectSlug === initiative.slug,
+    (item) => item.projectSlug === initiative.slug || linkedIds.has(item.id),
   );
   const cover =
     snapshot.archive.find((item) => item.id === initiative.coverMediaId) ??
@@ -147,7 +153,7 @@ export function getInitiativeViewFromSnapshot(
 
   const gallery: ArchiveItem[] = [];
   const seenIds = new Set<string>();
-  if (cover && cover.projectSlug === initiative.slug) {
+  if (cover && (cover.projectSlug === initiative.slug || linkedIds.has(cover.id))) {
     gallery.push(cover);
     seenIds.add(cover.id);
   }
@@ -222,7 +228,10 @@ export function listArchiveRecordsFromSnapshot(
     .sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
 
   const items = snapshot.archive.filter((item) => {
-    if (filters?.projectSlug && item.projectSlug !== filters.projectSlug) {
+    if (filters?.projectSlug && item.projectSlug !== filters.projectSlug &&
+        !(snapshot.archiveInitiativeLinks ?? []).some(
+          (link) => link.archiveId === item.id && link.initiativeSlug === filters.projectSlug,
+        )) {
       return false;
     }
     if (filters?.yearDisplay && item.yearDisplay !== filters.yearDisplay) {
@@ -298,7 +307,7 @@ export function deriveProjectsShowcase(snapshot: CatalogSnapshot): Project[] {
       location: initiative.territory,
       status: initiative.status,
       featured: initiative.featuredOnHome,
-      href: initiative.externalHref ?? getInitiativeHref(initiative.slug),
+      href: sanitizePublicHref(initiative.externalHref) ?? getInitiativeHref(initiative.slug),
     }));
 }
 

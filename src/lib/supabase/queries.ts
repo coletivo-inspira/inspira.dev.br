@@ -4,6 +4,7 @@ import type {
   HistoryChapter,
   InitiativeRecord,
 } from "@/domain/types";
+import { isValidPublicMedia, sanitizePublicHref } from "@/domain/mediaAdapter";
 import {
   ARCHIVE_ALLOWED_IMAGE_MIMES,
   stripImageMetadata,
@@ -87,6 +88,7 @@ function mapInitiativeRow(
   relatedSlugs: string[],
   chapterNumbers: number[],
 ): InitiativeRecord {
+  const externalHref = sanitizePublicHref(row.external_href);
   return {
     slug: row.slug,
     title: row.title,
@@ -100,7 +102,7 @@ function mapInitiativeRow(
     epistemic: row.epistemic,
     ...(row.epistemic_note ? { epistemicNote: row.epistemic_note } : {}),
     featuredOnHome: row.featured_on_home,
-    ...(row.external_href ? { externalHref: row.external_href } : {}),
+    ...(externalHref ? { externalHref } : {}),
     ...(row.stack ? { stack: row.stack } : {}),
     summary: row.summary,
     coverMediaId: row.cover_media_id ?? `arq-${row.slug}-capa`,
@@ -158,6 +160,7 @@ export async function fetchLiveCatalogSnapshot(): Promise<CatalogSnapshot | null
       chapterInitiativesRes,
       chapterArchiveRes,
       initiativeRelationsRes,
+      archiveInitiativeLinksRes,
     ] = await Promise.all([
       client
         .from("history_chapters")
@@ -192,6 +195,7 @@ export async function fetchLiveCatalogSnapshot(): Promise<CatalogSnapshot | null
         .from("initiative_relations")
         .select("*")
         .order("sort_order", { ascending: true }),
+      client.from("archive_initiative_links").select("*"),
     ]);
 
     if (
@@ -200,7 +204,8 @@ export async function fetchLiveCatalogSnapshot(): Promise<CatalogSnapshot | null
       archiveRes.error ||
       chapterInitiativesRes.error ||
       chapterArchiveRes.error ||
-      initiativeRelationsRes.error
+      initiativeRelationsRes.error ||
+      archiveInitiativeLinksRes.error
     ) {
       return null;
     }
@@ -258,11 +263,13 @@ export async function fetchLiveCatalogSnapshot(): Promise<CatalogSnapshot | null
     );
 
     const orderedInitiativeRows = [...initiativeRows].sort((a, b) => {
+      const featuredDiff = Number(b.featured_on_home) - Number(a.featured_on_home);
+      if (featuredDiff !== 0) return featuredDiff;
       if (a.featured_on_home && b.featured_on_home) {
-        const homeDiff = (a.home_order ?? 999) - (b.home_order ?? 999);
+        const homeDiff = (a.home_order ?? Number.MAX_SAFE_INTEGER) - (b.home_order ?? Number.MAX_SAFE_INTEGER);
         if (homeDiff !== 0) return homeDiff;
       }
-      return a.display_order - b.display_order;
+      return a.display_order - b.display_order || a.slug.localeCompare(b.slug, "pt-BR");
     });
 
     const initiatives = orderedInitiativeRows.map((row) =>
@@ -273,12 +280,18 @@ export async function fetchLiveCatalogSnapshot(): Promise<CatalogSnapshot | null
       ),
     );
 
-    const archive = archiveRows.map(mapArchiveRow);
+    const archive = archiveRows.filter((row) => isValidPublicMedia(row.media)).map(mapArchiveRow);
+    const archiveIds = new Set(archive.map((item) => item.id));
+    const initiativeSlugs = new Set(initiatives.map((item) => item.slug));
+    const archiveInitiativeLinks = (archiveInitiativeLinksRes.data ?? [])
+      .filter((link) => archiveIds.has(link.archive_id) && initiativeSlugs.has(link.initiative_slug))
+      .map((link) => ({ archiveId: link.archive_id, initiativeSlug: link.initiative_slug }));
 
     return {
       initiatives,
       archive,
       chapters,
+      archiveInitiativeLinks,
     };
   } catch {
     return null;
@@ -328,6 +341,10 @@ export async function listMyInitiativeSubmissions(): Promise<
 export async function createInitiativeSubmission(
   input: CreateInitiativeSubmissionInput,
 ): Promise<QueryMutationResult<InitiativeSubmissionRow>> {
+  const externalHref = sanitizePublicHref(input.externalHref);
+  if (input.externalHref?.trim() && !externalHref) {
+    return { data: null, error: "Informe um link HTTP(S) ou um caminho interno seguro." };
+  }
   const client = getSupabaseClient();
   if (!client) {
     return {
@@ -364,7 +381,7 @@ export async function createInitiativeSubmission(
       territory: input.territory,
       year_label: input.yearLabel.trim() || "Em apuração",
       proposed_status: input.proposedStatus,
-      external_href: input.externalHref?.trim() || null,
+      external_href: externalHref ?? null,
       stack: input.stack?.trim() || null,
       summary: input.summary.trim(),
       sections: input.sections ?? {},
@@ -536,6 +553,10 @@ export async function listAllInitiativesAdmin(): Promise<InitiativeRow[]> {
 export async function upsertInitiativeAdmin(
   input: UpsertInitiativeInput,
 ): Promise<QueryMutationResult<InitiativeRow>> {
+  const externalHref = sanitizePublicHref(input.external_href);
+  if (input.external_href?.trim() && !externalHref) {
+    return { data: null, error: "Informe um link HTTP(S) ou um caminho interno seguro." };
+  }
   const client = getSupabaseClient();
   if (!client) {
     return { data: null, error: "Supabase não configurado." };
@@ -562,7 +583,7 @@ export async function upsertInitiativeAdmin(
       epistemic_note: input.epistemic_note?.trim() || null,
       featured_on_home: input.featured_on_home,
       home_order: input.home_order ?? null,
-      external_href: input.external_href?.trim() || null,
+      external_href: externalHref ?? null,
       stack: input.stack?.trim() || null,
       summary: input.summary.trim(),
       cover_media_id: input.cover_media_id?.trim() || null,
@@ -665,8 +686,8 @@ export async function upsertArchiveAdmin(
     }
     const isImage =
       input.file_mime_type?.startsWith("image/") ||
-      (input.media.type !== "editorial-representation" &&
-        input.media.mediaType === "image");
+      (input.media.type === "local" ||
+        (input.media.type !== "editorial-representation" && input.media.mediaType === "image"));
     if (isImage && !input.exif_stripped) {
       return {
         data: null,

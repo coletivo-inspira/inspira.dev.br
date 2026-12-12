@@ -221,3 +221,16 @@ describe("M1-DB: SQL migrations, RLS, Storage, Seed & Env security", () => {
     }
   });
 });
+
+describe("Gate 2: C-08a", () => {
+  it("exige EXIF para mídia local mesmo quando MIME e mediaType estão ausentes", () => {
+    const sql = readMigration("202612120001_initial_schema.sql");
+    const guard = sql.slice(sql.indexOf("CONSTRAINT archive_publish_guardrail CHECK"), sql.indexOf("CREATE INDEX IF NOT EXISTS archive_items_project_slug_idx"));
+    expect(guard.replace(/\s+/g, " ")).toContain(
+      "AND ( coalesce(media->>'type', '') <> 'local' OR coalesce(media->>'mediaType', '') = 'document' )",
+    );
+    expect(guard).toContain("OR exif_stripped = true");
+    // COALESCE evita que NULL transforme um CHECK em UNKNOWN (aceito pelo Postgres).
+    expect(guard).toContain("coalesce(file_mime_type, '') NOT LIKE 'image/%'");
+  });
+});

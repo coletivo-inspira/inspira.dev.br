@@ -6,7 +6,7 @@ import { useLiveCatalog } from "@/components/CatalogProvider/CatalogProvider";
 import { EditorialPlate } from "@/components/EditorialPlate/EditorialPlate";
 import { EpistemicBadge } from "@/components/EpistemicBadge/EpistemicBadge";
 import { SiteShell } from "@/components/SiteShell/SiteShell";
-import { resolveMedia } from "@/domain/mediaAdapter";
+import { resolveMedia, sanitizePublicHref } from "@/domain/mediaAdapter";
 import type { InitiativeSections } from "@/domain/types";
 import { withBasePath } from "@/lib/basePath";
 import {
@@ -156,6 +156,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
     proximosPassos: "Próximos passos",
   };
 
+  const externalHref = sanitizePublicHref(initiative.externalHref);
   const resolvedCover = cover ? resolveMedia(cover.media) : null;
   const isEditorialCover = cover?.media.type === "editorial-representation";
 
@@ -211,10 +212,10 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
               ) : null}
 
               <div className={styles.heroActions}>
-                {initiative.externalHref ? (
+                {externalHref ? (
                   <a
                     className="button buttonPrimary"
-                    href={initiative.externalHref}
+                    href={withBasePath(externalHref)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

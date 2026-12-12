@@ -147,3 +147,55 @@ export function resolveMedia(media: MediaOrigin): ResolvedMedia {
     height: media.height,
   };
 }
+
+/** Links públicos de iniciativas: somente HTTP(S) absoluto ou caminho interno inequívoco. */
+export function sanitizePublicHref(value: unknown): string | undefined {
+  if (typeof value !== "string" || /[\u0000-\u001f\u007f\\]/.test(value)) return undefined;
+  const href = value.trim();
+  if (!href) return undefined;
+  if (href.startsWith("/") && !href.startsWith("//")) return href;
+  if (!/^https?:\/\//i.test(href)) return undefined;
+  try {
+    const url = new URL(href);
+    return url.hostname && (url.protocol === "https:" || url.protocol === "http:")
+      ? href
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Valida JSON vindo do banco antes de entregar a mídia ao render público. */
+export function isValidPublicMedia(value: unknown): value is MediaOrigin {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const media = value as Record<string, unknown>;
+  const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+  const validRef = (v: unknown) => text(v) && Boolean(sanitizePublicHref(v));
+  const optionalRef = (v: unknown) => v === undefined || validRef(v);
+  if (media.type === "editorial-representation") {
+    if (!["correntezas", "tipografico", "cartaz-historico", "rede-nos", "territorio"].includes(String(media.motif)) ||
+        !["base", "solar", "pop", "tropical"].includes(String(media.palette)) ||
+        !text(media.code) || !text(media.headline) || !text(media.note)) return false;
+  } else {
+    const positive = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v > 0;
+    if (!positive(media.width) || !positive(media.height) || !optionalRef(media.posterSrc)) return false;
+    if (media.type === "local") {
+      if (!validRef(media.src) || (media.mediaType !== undefined && media.mediaType !== "image" && media.mediaType !== "video")) return false;
+    } else if (media.type === "external-curated") {
+      if ((media.provider !== "cdn-permanente" && media.provider !== "google-drive-curated") ||
+          !text(media.stableId) || !optionalRef(media.fallbackSrc) ||
+          !["image", "video", "document"].includes(String(media.mediaType))) return false;
+      if (media.provider === "cdn-permanente") {
+        try {
+          assertValidCdnPermanenteUrl(media.stableId, "external-curated.stableId");
+        } catch { return false; }
+      }
+    } else return false;
+  }
+  try {
+    resolveMedia(value as MediaOrigin);
+    return true;
+  } catch {
+    return false;
+  }
+}
